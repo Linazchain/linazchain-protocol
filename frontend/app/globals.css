@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #000000;
+  --foreground: #ffffff;
+  --primary: #a855f7;
+  --accent: #06b6d4;
+  --card-bg: #0f0f0f;
+  --border: #1f1f1f;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --error: #ef4444;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+@layer utilities {
+  .card-primary {
+    @apply bg-slate-900 border border-purple-500/20 rounded-xl p-4;
+  }
+
+  .card-secondary {
+    @apply bg-slate-950 border border-slate-800 rounded-xl p-4;
+  }
+
+  .btn-primary {
+    @apply bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors;
+  }
+
+  .btn-secondary {
+    @apply bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors;
+  }
+
+  .label-info {
+    @apply text-xs uppercase tracking-wider text-slate-400;
+  }
+}
