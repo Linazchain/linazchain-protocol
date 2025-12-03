@@ -1,69 +1,128 @@
 'use client'
 
-import { Shield, Bell, LogOut, InfoIcon } from 'lucide-react'
 import { useState } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { CONTRACTS, NETWORK } from '@/lib/contracts'
 
 export function SettingsPanel() {
-  const [showInfo, setShowInfo] = useState(false)
-
   return (
-    <div className="space-y-4">
-      <div className="flex justify-between items-center">
-        <h2 className="text-xl font-semibold">Settings</h2>
-        <button onClick={() => setShowInfo(!showInfo)} className="p-2 hover:bg-slate-800 rounded-lg">
-          <InfoIcon size={16} className="text-slate-400" />
+    <div className="space-y-0">
+      {/* Header */}
+      <div className="p-4 border-b border-slate-800">
+        <h1 className="text-2xl font-bold">Settings</h1>
+      </div>
+
+      {/* Settings List */}
+      <div className="divide-y divide-slate-800">
+        {/* General */}
+        <SettingItem
+          title="General"
+          description="Currency conversion, primary currency, language and search engine."
+        />
+
+        {/* Security & Privacy */}
+        <SettingItem
+          title="Security & Privacy"
+          description="Privacy settings, MetaMetrics, private key, and Secret Recovery Phrase."
+        />
+
+        {/* Advanced */}
+        <SettingItem
+          title="Advanced"
+          description="Access developer features, reset account, setup testnets, state logs, IPFS gateway and custom RPC."
+        />
+
+        {/* Backup and sync */}
+        <SettingItem
+          title="Backup and sync"
+          description="Back up your accounts and sync settings."
+        />
+
+        {/* Notifications */}
+        <SettingItem
+          title="Notifications"
+          description="Manage your notifications"
+        />
+
+        {/* Contacts */}
+        <SettingItem
+          title="Contacts"
+          description="Add, edit, remove, and manage your accounts."
+        />
+
+        {/* Buy & Sell Crypto */}
+        <SettingItem
+          title="Buy & Sell Crypto"
+          description="Region & more..."
+        />
+
+        {/* Experimental */}
+        <SettingItem
+          title="Experimental"
+          description="WalletConnect & more..."
+        />
+
+        {/* About Linazchain */}
+        <SettingItem
+          title="About Linazchain"
+          description={`Version 1.0.0 • Network: ${NETWORK.name}`}
+        />
+
+        {/* Request a feature */}
+        <button className="w-full p-4 text-left hover:bg-slate-900/50 transition-colors">
+          <p className="font-semibold">Request a feature</p>
+        </button>
+
+        {/* Contact support */}
+        <button className="w-full p-4 text-left hover:bg-slate-900/50 transition-colors">
+          <p className="font-semibold">Contact support</p>
+        </button>
+
+        {/* Lock/Disconnect */}
+        <button className="w-full p-4 text-left hover:bg-slate-900/50 transition-colors text-linaz-primary">
+          <p className="font-semibold">Lock Wallet</p>
         </button>
       </div>
 
-      {showInfo && (
-        <div className="p-3 bg-linaz-primary/10 border border-linaz-primary/30 rounded-lg text-sm">
-          <p className="font-semibold mb-2">VAA Settings</p>
-          <p className="text-slate-300">Configure your Veridium Autonomous Account</p>
-        </div>
-      )}
-
-      <div className="card-primary space-y-3">
-        <h3 className="font-semibold flex items-center gap-2">
-          <Shield size={18} className="text-linaz-primary" />
-          Account
-        </h3>
-        <div className="text-sm space-y-2">
-          <div className="flex justify-between">
-            <span className="text-slate-400">Network:</span>
-            <span>{NETWORK.name}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-slate-400">Chain ID:</span>
-            <span>{NETWORK.chainId}</span>
+      {/* Contract Info Section */}
+      <div className="p-4 mt-4">
+        <div className="card-secondary space-y-2">
+          <h3 className="label-info mb-3">DEPLOYED CONTRACTS</h3>
+          <div className="space-y-2 text-xs">
+            {Object.entries(CONTRACTS).map(([name, address]) => (
+              <div key={name} className="flex justify-between items-center py-1">
+                <span className="text-slate-400">{name}</span>
+                <span className="text-slate-300 font-mono text-[10px]">
+                  {address.slice(0, 6)}...{address.slice(-4)}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </div>
-
-      <div className="card-primary space-y-3">
-        <h3 className="font-semibold flex items-center gap-2">
-          <Bell size={18} className="text-linaz-primary" />
-          Notifications
-        </h3>
-        <p className="text-sm text-slate-400">Receive alerts for transactions</p>
-      </div>
-
-      <div className="card-secondary space-y-2">
-        <h3 className="label-info">Contracts</h3>
-        <div className="space-y-1 text-xs">
-          {Object.entries(CONTRACTS).slice(0, 3).map(([name, addr]) => (
-            <div key={name} className="flex justify-between">
-              <span className="text-slate-400">{name}:</span>
-              <span className="font-mono">{addr.slice(0, 10)}...</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <button className="w-full btn-secondary text-red-400">
-        <LogOut size={18} className="inline mr-2" />
-        Disconnect
-      </button>
     </div>
+  )
+}
+
+function SettingItem({ 
+  title, 
+  description 
+}: { 
+  title: string
+  description: string
+}) {
+  return (
+    <button className="w-full p-4 text-left hover:bg-slate-900/50 transition-colors group">
+      <div className="flex items-center justify-between">
+        <div className="flex-1 pr-4">
+          <p className="font-semibold mb-1">{title}</p>
+          <p className="text-sm text-slate-400 leading-snug">{description}</p>
+        </div>
+        <ChevronRight 
+          size={20} 
+          className="text-slate-600 group-hover:text-slate-400 transition-colors flex-shrink-0" 
+        />
+      </div>
+    </button>
   )
 }
