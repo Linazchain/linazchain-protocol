@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { ArrowLeft, QrCode, User, Scan, ChevronDown, Info } from 'lucide-react'
+import { ArrowLeft, User, Scan, ChevronDown, Info } from 'lucide-react'
 
 export function SendForm() {
   const [step, setStep] = useState<'method' | 'form'>('method')
@@ -22,10 +22,8 @@ export function SendForm() {
 
   if (step === 'method') {
     return (
-      <div className="space-y-6">
-        {/* Method Selection Cards */}
+      <div className="space-y-6 pt-4">
         <div className="grid grid-cols-2 gap-4">
-          {/* Send to Linazchain user (VNT) */}
           <button
             onClick={() => {
               setSendMethod('user')
@@ -40,7 +38,6 @@ export function SendForm() {
             </div>
           </button>
 
-          {/* Send On-Chain */}
           <button
             onClick={() => {
               setSendMethod('onchain')
@@ -65,57 +62,57 @@ export function SendForm() {
   }
 
   return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <button onClick={() => setStep('method')} className="p-2 hover:bg-slate-800 rounded-lg">
+    <div className="flex flex-col min-h-screen -mx-4 -mt-4">
+      {/* Fixed Header */}
+      <div className="flex items-center justify-between px-4 py-4 border-b border-slate-800 bg-linaz-darker">
+        <button onClick={() => setStep('method')} className="p-2 -ml-2">
           <ArrowLeft size={24} />
         </button>
-        <h1 className="text-xl font-bold">Send {selectedAsset}</h1>
-        <div className="flex gap-2">
-          <button className="p-2 hover:bg-slate-800 rounded-lg">
-            <User size={20} className="text-slate-400" />
+        <h1 className="text-xl font-semibold">Send {selectedAsset}</h1>
+        <div className="flex gap-1">
+          <button className="p-2">
+            <User size={22} />
           </button>
-          <button className="p-2 hover:bg-slate-800 rounded-lg">
-            <Scan size={20} className="text-slate-400" />
+          <button className="p-2">
+            <Scan size={22} />
           </button>
         </div>
       </div>
-
-      {/* Form */}
-      <div className="space-y-4">
-        {/* Address Input */}
+      {/* Scrollable Content */}
+      <div className="flex-1 px-4 py-6 space-y-6 overflow-y-auto">
+        {/* Address */}
         <div>
-          <label className="label-info mb-2 block">Address</label>
+          <label className="text-sm text-slate-400 mb-3 block">Address</label>
           <div className="relative">
             <input
               type="text"
               value={recipient}
               onChange={(e) => setRecipient(e.target.value)}
               placeholder="Long press to paste"
-              className="w-full bg-slate-900 border border-slate-700 text-white py-4 px-4 pr-24 rounded-lg"
+              className="w-full bg-slate-800 text-white py-4 px-4 pr-20 rounded-xl border-none outline-none text-base placeholder:text-slate-500"
             />
-            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-2">
-              <button className="p-2 hover:bg-slate-700 rounded-lg">
-                <User size={18} className="text-slate-400" />
+            <div className="absolute right-2 top-1/2 -translate-y-1/2 flex gap-1">
+              <button className="p-2 hover:bg-slate-700 rounded-lg transition-colors">
+                <User size={20} className="text-slate-400" />
               </button>
-              <button className="p-2 hover:bg-slate-700 rounded-lg">
-                <Scan size={18} className="text-slate-400" />
+              <button className="p-2 hover:bg-slate-700 rounded-lg transition-colors">
+                <Scan size={20} className="text-slate-400" />
               </button>
             </div>
           </div>
         </div>
-        {/* Network Selection */}
+
+        {/* Network */}
         <div>
-          <div className="flex items-center gap-2 mb-2">
-            <label className="label-info">Network</label>
-            <Info size={14} className="text-slate-500" />
+          <div className="flex items-center gap-2 mb-3">
+            <label className="text-sm text-slate-400">Network</label>
+            <Info size={16} className="text-slate-500" />
           </div>
           <div className="relative">
             <select
               value={network}
               onChange={(e) => setNetwork(e.target.value)}
-              className="w-full bg-slate-900 border border-slate-700 text-white py-4 px-4 rounded-lg appearance-none cursor-pointer"
+              className="w-full bg-slate-800 text-white py-4 px-4 rounded-xl border-none outline-none appearance-none cursor-pointer text-base"
             >
               <option value="auto">Automatically match the network</option>
               <option value="ethereum">Ethereum</option>
@@ -126,60 +123,64 @@ export function SendForm() {
           </div>
         </div>
 
-        {/* Amount Input */}
+        {/* Amount */}
         <div>
-          <div className="flex items-center gap-2 mb-2">
-            <label className="label-info">Withdraw Amount</label>
-            <Info size={14} className="text-slate-500" />
+          <div className="flex items-center gap-2 mb-3">
+            <label className="text-sm text-slate-400">Withdraw Amount</label>
+            <Info size={16} className="text-slate-500" />
           </div>
-          <div className="card-primary">
+          <div className="bg-slate-800 rounded-xl p-4">
             <div className="flex items-center justify-between mb-3">
               <input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                placeholder="Minimum 0"
-                className="bg-transparent text-2xl font-bold text-white outline-none flex-1"
+                placeholder="0"
+                className="bg-transparent text-white outline-none flex-1 text-2xl font-medium placeholder:text-slate-600"
               />
-              <div className="flex items-center gap-3">
-                <span className="text-xl font-bold text-linaz-primary">{selectedAsset}</span>
+              <div className="flex items-center gap-3 ml-4">
+                <span className="text-base font-semibold">{selectedAsset}</span>
                 <button 
                   onClick={() => currentAsset && setAmount(currentAsset.balance.toString())}
-                  className="text-linaz-primary text-sm font-bold hover:text-purple-400"
+                  className="text-linaz-primary text-sm font-bold"
                 >
                   Max
                 </button>
               </div>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-400">Available</span>
-              <span className="text-white">{currentAsset?.balance.toLocaleString()} {selectedAsset}</span>
+              <span className="text-slate-500">Available</span>
+              <span className="text-slate-300">{currentAsset?.balance.toLocaleString()} {selectedAsset}</span>
             </div>
           </div>
         </div>
 
         {/* Warnings */}
-        <div className="card-secondary space-y-2 text-xs text-slate-400">
+        <div className="space-y-3 text-xs text-slate-400 pt-2">
           <p>* Do not withdraw directly to a crowdfund or ICO. We will not credit your account with tokens from that sale.</p>
-          <p>* Do not transact with Sanctioned Entities. <span className="text-linaz-primary cursor-pointer hover:underline">Learn more</span></p>
+          <p>* Do not transact with Sanctioned Entities. <span className="text-linaz-primary">Learn more</span></p>
         </div>
       </div>
 
-      {/* Bottom Summary */}
-      <div className="card-primary mt-6">
+      {/* Fixed Bottom */}
+      <div className="px-4 py-4 border-t border-slate-800 bg-linaz-darker">
         <div className="mb-4">
           <div className="flex items-baseline justify-between mb-2">
             <span className="text-sm text-slate-400">Receive amount</span>
-            <span className="text-3xl font-bold text-linaz-primary">{amount || '0.00'} {selectedAsset}</span>
+            <div className="text-right">
+              <span className="text-2xl font-bold text-linaz-primary">{amount || '0.00'}</span>
+              <span className="text-lg font-bold text-linaz-primary ml-2">{selectedAsset}</span>
+            </div>
           </div>
-          <div className="flex items-center justify-between text-sm text-slate-400">
-            <span>Network fee</span>
-            <span>0.005 LNC</span>
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-slate-500">Network fee</span>
+            <span className="text-slate-400">0.005 LNC</span>
           </div>
         </div>
         <button
           disabled={!recipient || !amount}
-          className="w-full btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full btn-primary py-4 text-base font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Continue
         </button>
