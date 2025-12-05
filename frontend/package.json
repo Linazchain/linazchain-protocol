@@ -1,12 +1,16 @@
 {
-  "name": "frontend",
-  "version": "0.1.0",
+  "name": "linazchain-wallet",
+  "version": "1.0.0",
+  "description": "Linazchain DeFi Wallet - Universal State Executor",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "next lint",
+    "vercel-build": "next build",
+    "vercel-dev": "next dev",
+    "postinstall": "next telemetry disable"
   },
   "dependencies": {
     "@vercel/analytics": "^1.6.0",
@@ -28,9 +32,13 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "babel-plugin-react-compiler": "1.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.0.6",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   }
 }
