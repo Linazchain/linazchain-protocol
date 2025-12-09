@@ -1,0 +1,3046 @@
+
+
+========== FILE: ./components/navigation/bottom-nav.tsx ==========
+
+'use client'
+import { Home, Send, ArrowLeftRight, TrendingUp, Settings } from 'lucide-react'
+
+interface BottomNavProps {
+  activeTab: string
+  onTabChange: (tab: string) => void
+}
+
+export function BottomNav({ activeTab, onTabChange }: BottomNavProps) {
+  const tabs = [
+    { id: 'home', label: 'Home', icon: Home },
+    { id: 'send', label: 'Send', icon: Send },
+    { id: 'swap', label: 'Swap', icon: ArrowLeftRight },
+    { id: 'stake', label: 'Stake', icon: TrendingUp },
+    { id: 'settings', label: 'Settings', icon: Settings },
+  ]
+  
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 safe-bottom">
+      <div className="max-w-md mx-auto">
+        <div className="glass rounded-2xl mx-4 mb-4">
+          <div className="flex items-center justify-around p-2">
+            {tabs.map((tab) => {
+              const Icon = tab.icon
+              const isActive = activeTab === tab.id
+              
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => onTabChange(tab.id)}
+                  className="relative flex flex-col items-center py-2 px-3"
+                >
+                  <div className={`p-2 rounded-xl transition-all duration-300 ${
+                    isActive
+                      ? 'bg-gradient-to-br from-moss/30 to-mist/30 transform scale-110'
+                      : 'hover:bg-white/5'
+                  }`}>
+                    <Icon size={20} className={isActive ? 'text-dawn' : 'text-mist'} />
+                  </div>
+                  <span className={`text-xs mt-1 transition-colors ${
+                    isActive ? 'text-dawn font-medium' : 'text-mist'
+                  }`}>
+                    {tab.label}
+                  </span>
+                  
+                  {isActive && (
+                    <div className="absolute top-0 w-8 h-0.5 bg-gradient-to-r from-moss to-mist rounded-full"></div>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+    </nav>
+  )
+}
+
+
+========== FILE: ./components/navigation/tab-navigation.tsx ==========
+
+import React from 'react';
+
+export interface TabItem {
+  id: string;
+  label: string;
+  icon?: React.ReactNode;
+}
+
+interface TabNavigationProps {
+  tabs: TabItem[];
+  activeTab: string;
+  onTabChange: (tabId: string) => void;
+  className?: string;
+}
+
+export const TabNavigation: React.FC<TabNavigationProps> = ({
+  tabs,
+  activeTab,
+  onTabChange,
+  className = '',
+}) => {
+  return (
+    <div className={`flex border-b border-gray-200 dark:border-gray-700 ${className}`}>
+      {tabs.map((tab) => (
+        <button
+          key={tab.id}
+          onClick={() => onTabChange(tab.id)}
+          className={`
+            flex items-center justify-center px-4 py-3 text-sm font-medium transition-colors
+            ${activeTab === tab.id
+              ? 'border-b-2 border-blue-500 text-blue-600 dark:text-blue-400'
+              : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300'
+            }
+          `}
+        >
+          {tab.icon && <span className="mr-2">{tab.icon}</span>}
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  );
+};
+
+
+========== FILE: ./components/vaa/vaa-manager.tsx ==========
+
+'use client'
+
+import { useState } from 'react'
+import { Users, Shield, Clock, Settings, UserPlus, Key, Wallet } from 'lucide-react'
+
+interface Guardian {
+  id: string
+  name: string
+  address: string
+  avatar: string
+  status: 'active' | 'pending'
+  addedDate: Date
+}
+
+interface RecoveryPolicy {
+  requiredConfirmations: number
+  timeLockDuration: number // hours
+  emergencyFreeze: boolean
+}
+
+export function VAAManager() {
+  const [guardians, setGuardians] = useState<Guardian[]>([
+    { id: '1', name: 'Alice', address: '0x742d35Cc6634C0532925a3b844Bc454e4438f44e', avatar: '👩‍💻', status: 'active', addedDate: new Date('2024-01-15') },
+    { id: '2', name: 'Bob', address: '0x53d284357ec70cE289D6D64134DfAc8E511c8a3D', avatar: '👨‍🎨', status: 'active', addedDate: new Date('2024-01-20') },
+    { id: '3', name: 'Carol', address: '0xDAFEA492D9c6733ae3d56b7Ed1ADB60692c98Bc5', avatar: '👩‍⚕️', status: 'pending', addedDate: new Date('2024-02-01') },
+  ])
+  
+  const [policy, setPolicy] = useState<RecoveryPolicy>({
+    requiredConfirmations: 2,
+    timeLockDuration: 24,
+    emergencyFreeze: true
+  })
+  
+  const [newGuardian, setNewGuardian] = useState('')
+  const [isAdding, setIsAdding] = useState(false)
+
+  const addGuardian = () => {
+    if (!newGuardian.trim()) return
+    
+    const newGuardianObj: Guardian = {
+      id: Date.now().toString(),
+      name: `Guardian ${guardians.length + 1}`,
+      address: newGuardian,
+      avatar: '👤',
+      status: 'pending',
+      addedDate: new Date()
+    }
+    
+    setGuardians([...guardians, newGuardianObj])
+    setNewGuardian('')
+    setIsAdding(false)
+  }
+
+  const removeGuardian = (id: string) => {
+    setGuardians(guardians.filter(g => g.id !== id))
+  }
+
+  const updatePolicy = (key: keyof RecoveryPolicy, value: any) => {
+    setPolicy({ ...policy, [key]: value })
+  }
+
+  return (
+    <div className="max-w-md mx-auto p-4">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="p-3 rounded-xl bg-gradient-to-br from-moss/20 to-mist/20">
+          <Key size={24} className="text-moss" />
+        </div>
+        <div>
+          <h2 className="text-2xl font-bold">VAA Manager</h2>
+          <p className="text-mist text-sm">Veridium Autonomous Account</p>
+        </div>
+      </div>
+
+      {/* Account Status */}
+      <div className="glass rounded-2xl p-6 mb-6">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <Wallet size={20} className="text-moss" />
+            <span className="font-medium">Account Status</span>
+          </div>
+          <div className="px-3 py-1 bg-green-500/20 text-green-400 rounded-full text-sm">
+            Active
+          </div>
+        </div>
+        
+        <div className="space-y-3">
+          <div className="flex justify-between">
+            <span className="text-mist">Recovery Threshold</span>
+            <span className="font-medium">{policy.requiredConfirmations} of {guardians.length} guardians</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-mist">Time Lock</span>
+            <span className="font-medium">{policy.timeLockDuration} hours</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-mist">Emergency Freeze</span>
+            <span className={policy.emergencyFreeze ? 'text-green-400' : 'text-mist'}>
+              {policy.emergencyFreeze ? 'Enabled' : 'Disabled'}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Guardians */}
+      <div className="mb-6">
+        <div className="flex justify-between items-center mb-4">
+          <h3 className="font-medium flex items-center gap-2">
+            <Users size={18} />
+            Recovery Guardians
+          </h3>
+          <button
+            onClick={() => setIsAdding(true)}
+            className="text-moss text-sm flex items-center gap-1"
+          >
+            <UserPlus size={14} />
+            Add Guardian
+          </button>
+        </div>
+
+        {/* Add Guardian Form */}
+        {isAdding && (
+          <div className="glass rounded-xl p-4 mb-4">
+            <h4 className="font-medium mb-3">Add New Guardian</h4>
+            <div className="space-y-3">
+              <input
+                type="text"
+                value={newGuardian}
+                onChange={(e) => setNewGuardian(e.target.value)}
+                placeholder="Enter guardian's wallet address"
+                className="w-full p-3 glass rounded-lg"
+              />
+              <div className="flex gap-2">
+                <button
+                  onClick={addGuardian}
+                  className="flex-1 py-2 bg-moss rounded-lg hover:opacity-90"
+                >
+                  Add
+                </button>
+                <button
+                  onClick={() => {
+                    setIsAdding(false)
+                    setNewGuardian('')
+                  }}
+                  className="flex-1 py-2 glass rounded-lg hover:bg-white/10"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Guardians List */}
+        <div className="space-y-3">
+          {guardians.map((guardian) => (
+            <div key={guardian.id} className="glass rounded-xl p-4">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-moss/30 to-mist/30 flex items-center justify-center text-lg">
+                    {guardian.avatar}
+                  </div>
+                  <div>
+                    <div className="font-medium">{guardian.name}</div>
+                    <div className="text-xs text-mist">
+                      {guardian.address.slice(0, 8)}...{guardian.address.slice(-6)}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className={`text-xs px-2 py-1 rounded-full ${guardian.status === 'active' ? 'bg-green-500/20 text-green-400' : 'bg-yellow-500/20 text-yellow-400'}`}>
+                    {guardian.status}
+                  </span>
+                  <button
+                    onClick={() => removeGuardian(guardian.id)}
+                    className="text-red-400 hover:text-red-300"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+              <div className="text-xs text-mist">
+                Added {guardian.addedDate.toLocaleDateString()}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Recovery Policies */}
+      <div className="mb-6">
+        <h3 className="font-medium mb-4 flex items-center gap-2">
+          <Settings size={18} />
+          Recovery Policies
+        </h3>
+        
+        <div className="glass rounded-2xl p-4 space-y-4">
+          {/* Required Confirmations */}
+          <div>
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-mist">Required Confirmations</span>
+              <span className="font-medium">{policy.requiredConfirmations}</span>
+            </div>
+            <input
+              type="range"
+              min="1"
+              max={guardians.length}
+              value={policy.requiredConfirmations}
+              onChange={(e) => updatePolicy('requiredConfirmations', parseInt(e.target.value))}
+              className="w-full h-2 bg-white/10 rounded-lg appearance-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-moss"
+            />
+            <div className="flex justify-between text-xs text-mist mt-1">
+              <span>1</span>
+              <span>{guardians.length}</span>
+            </div>
+          </div>
+
+          {/* Time Lock Duration */}
+          <div>
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-mist flex items-center gap-1">
+                <Clock size={14} />
+                Time Lock Duration
+              </span>
+              <span className="font-medium">{policy.timeLockDuration} hours</span>
+            </div>
+            <div className="flex gap-2">
+              {[6, 12, 24, 48].map((hours) => (
+                <button
+                  key={hours}
+                  onClick={() => updatePolicy('timeLockDuration', hours)}
+                  className={`flex-1 py-2 rounded-lg ${policy.timeLockDuration === hours ? 'bg-moss' : 'glass'}`}
+                >
+                  {hours}h
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Emergency Freeze */}
+          <div className="flex items-center justify-between p-3 rounded-lg glass">
+            <div>
+              <div className="font-medium flex items-center gap-2">
+                <Shield size={16} />
+                Emergency Freeze
+              </div>
+              <div className="text-xs text-mist">Immediately freeze account if suspicious activity</div>
+            </div>
+            <button
+              onClick={() => updatePolicy('emergencyFreeze', !policy.emergencyFreeze)}
+              className={`w-12 h-6 rounded-full transition-colors ${policy.emergencyFreeze ? 'bg-moss' : 'bg-white/20'}`}
+            >
+              <div className={`w-4 h-4 rounded-full bg-white transition-transform ${policy.emergencyFreeze ? 'translate-x-7' : 'translate-x-1'} mt-1`}></div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Recovery Instructions */}
+      <div className="glass rounded-2xl p-4">
+        <h4 className="font-medium mb-3">How Recovery Works</h4>
+        <div className="space-y-3 text-sm">
+          <div className="flex items-start gap-2">
+            <div className="w-5 h-5 rounded-full bg-moss/30 flex items-center justify-center text-xs mt-0.5">1</div>
+            <p>If you lose access, initiate recovery from your backup device</p>
+          </div>
+          <div className="flex items-start gap-2">
+            <div className="w-5 h-5 rounded-full bg-moss/30 flex items-center justify-center text-xs mt-0.5">2</div>
+            <p>At least {policy.requiredConfirmations} guardians must approve within {policy.timeLockDuration} hours</p>
+          </div>
+          <div className="flex items-start gap-2">
+            <div className="w-5 h-5 rounded-full bg-moss/30 flex items-center justify-center text-xs mt-0.5">3</div>
+            <p>After approval, you can reset your account credentials</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+
+========== FILE: ./components/guardian/guardian-angel.tsx ==========
+
+'use client'
+
+import { useState, useEffect } from 'react'
+import { Shield, AlertTriangle, CheckCircle, Eye, Lock, Zap, Brain, Activity } from 'lucide-react'
+
+type ThreatLevel = 'low' | 'medium' | 'high'
+type ThreatType = 'phishing' | 'rugpull' | 'drainer' | 'exploit' | 'social'
+
+interface ThreatAlert {
+  id: string
+  type: ThreatType
+  level: ThreatLevel
+  message: string
+  detectedAt: Date
+  resolved: boolean
+}
+
+export function GuardianAngel() {
+  const [threatLevel, setThreatLevel] = useState<ThreatLevel>('low')
+  const [alerts, setAlerts] = useState<ThreatAlert[]>([
+    { id: '1', type: 'phishing', level: 'high', message: 'Potential phishing site detected: uniswaap.org', detectedAt: new Date(Date.now() - 3600000), resolved: true },
+    { id: '2', type: 'drainer', level: 'medium', message: 'Unlimited approval request blocked for contract 0x7a...f3c', detectedAt: new Date(Date.now() - 7200000), resolved: true },
+    { id: '3', type: 'rugpull', level: 'high', message: 'New token MoonToken has 90% supply held by 1 wallet', detectedAt: new Date(Date.now() - 10800000), resolved: true },
+  ])
+  const [protectionActive, setProtectionActive] = useState({
+    walletDrainer: true,
+    phishing: true,
+    rugPull: true,
+    transactionSim: true,
+    addressPoisoning: true
+  })
+  const [simulationResult, setSimulationResult] = useState<any>(null)
+
+  // Simulate real-time threat monitoring
+  useEffect(() => {
+    const interval = setInterval(() => {
+      // Randomly generate new alerts (for demo)
+      if (Math.random() < 0.1) {
+        const newAlert: ThreatAlert = {
+          id: Date.now().toString(),
+          type: ['phishing', 'drainer', 'rugpull'][Math.floor(Math.random() * 3)] as ThreatType,
+          level: ['low', 'medium', 'high'][Math.floor(Math.random() * 3)] as ThreatLevel,
+          message: 'Suspicious transaction pattern detected',
+          detectedAt: new Date(),
+          resolved: false
+        }
+        setAlerts(prev => [newAlert, ...prev])
+        setThreatLevel(newAlert.level)
+        
+        // Auto-resolve after 5 seconds for demo
+        setTimeout(() => {
+          setAlerts(prev => prev.map(a => a.id === newAlert.id ? { ...a, resolved: true } : a))
+          setThreatLevel('low')
+        }, 5000)
+      }
+    }, 10000)
+
+    return () => clearInterval(interval)
+  }, [])
+
+  const simulateTransaction = () => {
+    setSimulationResult({
+      safe: Math.random() > 0.3,
+      warnings: Math.random() > 0.5 ? [
+        'Contract requests unlimited USDC approval',
+        'Recipient address is newly created',
+        'Amount is 10x your typical transfer size'
+      ] : ['No critical issues detected'],
+      recommendations: [
+        'Limit approval to exact amount needed',
+        'Enable 48-hour time lock for this transaction',
+        'Consider using verified VNT address'
+      ]
+    })
+  }
+
+  const getThreatLevelColor = (level: ThreatLevel) => {
+    switch (level) {
+      case 'low': return 'text-green-400'
+      case 'medium': return 'text-yellow-400'
+      case 'high': return 'text-red-400'
+    }
+  }
+
+  const getThreatIcon = (type: ThreatType) => {
+    switch (type) {
+      case 'phishing': return '🎣'
+      case 'rugpull': return '🏃'
+      case 'drainer': return '💸'
+      case 'exploit': return '🛠️'
+      case 'social': return '🗣️'
+    }
+  }
+
+  return (
+    <div className="max-w-md mx-auto p-4">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="p-3 rounded-xl bg-gradient-to-br from-moss/20 to-mist/20">
+          <Brain size={24} className="text-moss" />
+        </div>
+        <div>
+          <h2 className="text-2xl font-bold">Guardian Angel DCL</h2>
+          <p className="text-mist text-sm">Decentralized Cognitive Layer Protection</p>
+        </div>
+      </div>
+
+      {/* Threat Status */}
+      <div className="glass rounded-2xl p-6 mb-6">
+        <div className="flex justify-between items-center mb-4">
+          <div className="flex items-center gap-2">
+            <Activity size={20} className={getThreatLevelColor(threatLevel)} />
+            <span className="text-mist">Current Threat Level</span>
+          </div>
+          <div className={`px-3 py-1 rounded-full ${getThreatLevelColor(threatLevel)} bg-opacity-20`}>
+            <span className="font-medium capitalize">{threatLevel}</span>
+          </div>
+        </div>
+        
+        <div className="space-y-4">
+          <div className="flex justify-between">
+            <span className="text-mist">DCL Nodes Online</span>
+            <span className="font-medium">1,247</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-mist">Threats Blocked (24h)</span>
+            <span className="font-medium text-green-400">42</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-mist">AI Confidence</span>
+            <span className="font-medium">98.7%</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Active Protections */}
+      <div className="mb-6">
+        <h3 className="font-medium mb-3 flex items-center gap-2">
+          <Shield size={18} />
+          Active Protections
+        </h3>
+        <div className="grid grid-cols-2 gap-3">
+          {Object.entries(protectionActive).map(([key, active]) => (
+            <div key={key} className="glass rounded-xl p-4">
+              <div className="flex items-center justify-between mb-2">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-moss/30 to-mist/30 flex items-center justify-center">
+                  {key === 'walletDrainer' && <Lock size={16} />}
+                  {key === 'phishing' && <Eye size={16} />}
+                  {key === 'rugPull' && <AlertTriangle size={16} />}
+                  {key === 'transactionSim' && <Zap size={16} />}
+                  {key === 'addressPoisoning' && <Brain size={16} />}
+                </div>
+                <div className={`w-2 h-2 rounded-full ${active ? 'bg-green-400' : 'bg-red-400'}`}></div>
+              </div>
+              <div className="text-sm font-medium capitalize">{key.replace(/([A-Z])/g, ' $1').trim()}</div>
+              <div className="text-xs text-mist">{active ? 'Active' : 'Inactive'}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+{/* Threat Alerts */}
+      <div className="mb-6">
+        <div className="flex justify-between items-center mb-3">
+          <h3 className="font-medium flex items-center gap-2">
+            <AlertTriangle size={18} />
+            Recent Alerts
+          </h3>
+          <span className="text-xs text-mist">{alerts.filter(a => !a.resolved).length} active</span>
+        </div>
+        <div className="space-y-2">
+          {alerts.slice(0, 3).map((alert) => (
+            <div key={alert.id} className={`p-4 rounded-xl ${alert.resolved ? 'glass' : 'bg-red-500/10 border border-red-500/20'}`}>
+              <div className="flex items-start justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-lg">{getThreatIcon(alert.type)}</span>
+                  <span className={`font-medium capitalize ${getThreatLevelColor(alert.level)}`}>
+                    {alert.type}
+                  </span>
+                </div>
+                <div className="text-xs text-mist">
+                  {alert.detectedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                </div>
+              </div>
+              <p className="text-sm mb-2">{alert.message}</p>
+              <div className="flex justify-between items-center">
+                <span className="text-xs text-mist">DCL Pattern Match: 96%</span>
+                {alert.resolved ? (
+                  <span className="text-xs text-green-400 flex items-center gap-1">
+                    <CheckCircle size={12} />
+                    Resolved
+                  </span>
+                ) : (
+                  <span className="text-xs text-red-400">Investigating...</span>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Transaction Simulation */}
+      <div className="glass rounded-2xl p-4">
+        <h3 className="font-medium mb-3">Transaction Simulation</h3>
+        <p className="text-sm text-mist mb-4">Test any transaction before signing</p>
+        
+        <button
+          onClick={simulateTransaction}
+          className="w-full py-3 glass rounded-xl hover:bg-white/10 transition-colors mb-4"
+        >
+          Simulate Current Transaction
+        </button>
+        
+        {simulationResult && (
+          <div className="space-y-3">
+            <div className={`p-3 rounded-lg ${simulationResult.safe ? 'bg-green-500/10' : 'bg-red-500/10'}`}>
+              <div className="flex items-center gap-2 mb-2">
+                {simulationResult.safe ? (
+                  <>
+                    <CheckCircle size={16} className="text-green-400" />
+                    <span className="font-medium text-green-400">Transaction Safe</span>
+                  </>
+                ) : (
+                  <>
+                    <AlertTriangle size={16} className="text-red-400" />
+                    <span className="font-medium text-red-400">High Risk Detected</span>
+                  </>
+                )}
+              </div>
+              
+              {simulationResult.warnings.map((warning: string, i: number) => (
+                <div key={i} className="text-sm flex items-start gap-2 mb-1">
+                  <AlertTriangle size={12} className="text-yellow-400 mt-0.5" />
+                  {warning}
+                </div>
+              ))}
+              
+              {simulationResult.recommendations.map((rec: string, i: number) => (
+                <div key={i} className="text-sm flex items-start gap-2 text-green-400">
+                  <CheckCircle size={12} className="mt-0.5" />
+                  {rec}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+
+========== FILE: ./components/stake/stake-form.tsx ==========
+
+'use client'
+
+import { useState } from 'react'
+import { TrendingUp, InfoIcon, Lock } from 'lucide-react'
+
+export function StakeForm() {
+  const [amount, setAmount] = useState('')
+  const [showInfo, setShowInfo] = useState(false)
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <h2 className="text-xl font-semibold">V-GOV Staking</h2>
+        <button onClick={() => setShowInfo(!showInfo)} className="p-2 hover:bg-slate-800 rounded-lg">
+          <InfoIcon size={16} className="text-slate-400" />
+        </button>
+      </div>
+
+      {showInfo && (
+        <div className="p-3 bg-linaz-primary/10 border border-linaz-primary/30 rounded-lg text-sm">
+          <p className="font-semibold mb-2">V-GOV DAO Staking</p>
+          <p className="text-slate-300">Stake LNC to earn rewards and participate in governance</p>
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="card-secondary">
+          <p className="label-info mb-1">Staked</p>
+          <p className="text-2xl font-bold">2,500</p>
+          <p className="text-xs text-slate-400">LNC</p>
+        </div>
+        <div className="card-secondary">
+          <p className="label-info mb-1">Rewards</p>
+          <p className="text-2xl font-bold text-green-400">125.50</p>
+          <p className="text-xs text-slate-400">LNC</p>
+        </div>
+      </div>
+
+      <div className="card-primary space-y-4">
+        <input
+          type="number"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          placeholder="Amount to stake"
+          className="w-full bg-slate-900 border border-slate-700 text-white py-3 px-4 rounded-lg"
+        />
+        <button disabled={!amount} className="w-full btn-primary disabled:opacity-50">
+          <Lock size={18} className="inline mr-2" />
+          Stake {amount || '0'} LNC
+        </button>
+      </div>
+    </div>
+  )
+}
+
+
+========== FILE: ./components/ui/animated-card.tsx ==========
+
+'use client'
+
+import { ReactNode, useEffect, useState } from 'react'
+
+interface AnimatedCardProps {
+  children: ReactNode
+  delay?: number
+}
+
+export function AnimatedCard({ children, delay = 0 }: AnimatedCardProps) {
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setMounted(true), delay)
+    return () => clearTimeout(timer)
+  }, [delay])
+
+  return (
+    <div 
+      className={`card shadow-gentle transition-all duration-500 ${
+        mounted ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'
+      }`}
+    >
+      {children}
+    </div>
+  )
+}
+
+
+========== FILE: ./components/swap/swap-form.tsx ==========
+
+'use client'
+
+import { useState, useEffect } from 'react'
+import { useWalletStore } from '@/lib/web3'
+import { RefreshCw, Zap, AlertCircle, Shield } from 'lucide-react'
+
+const TOKENS = [
+  { symbol: 'MATIC', name: 'Polygon', decimals: 18, address: '0x0000000000000000000000000000000000001010' },
+  { symbol: 'LNC', name: 'Lincoin', decimals: 18, address: '0x...', price: 1.00 },
+  { symbol: 'USDC', name: 'USD Coin', decimals: 6, address: '0x...', price: 1.00 },
+  { symbol: 'ETH', name: 'Ethereum', decimals: 18, address: '0x...', price: 2300 },
+]
+
+export function SwapForm() {
+  const { address } = useWalletStore()
+  const [fromToken, setFromToken] = useState(TOKENS[0])
+  const [toToken, setToToken] = useState(TOKENS[1])
+  const [fromAmount, setFromAmount] = useState('')
+  const [toAmount, setToAmount] = useState('')
+  const [slippage, setSlippage] = useState(0.5)
+  const [isLoading, setIsLoading] = useState(false)
+  const [routes, setRoutes] = useState<any[]>([])
+  const [selectedRoute, setSelectedRoute] = useState<any>(null)
+
+  // Simulate swap route calculation
+  const calculateSwap = async () => {
+    if (!fromAmount || parseFloat(fromAmount) <= 0) {
+      setToAmount('')
+      setRoutes([])
+      return
+    }
+
+    setIsLoading(true)
+    
+    // Simulate API call delay
+    await new Promise(resolve => setTimeout(resolve, 500))
+    
+    const fromValue = parseFloat(fromAmount)
+    const rate = (fromToken.price || 1) / (toToken.price || 1)
+    const estimated = fromValue * rate * 0.995 // 0.5% slippage default
+    
+    setToAmount(estimated.toFixed(6))
+    
+    // Simulate multiple routes from ASRE (Atomic Swap Routing Engine)
+    const simulatedRoutes = [
+      {
+        id: '1',
+        name: 'Optimal Route',
+        dex: 'Uniswap V3',
+        output: estimated.toFixed(6),
+        gas: '0.0012',
+        successRate: 99.8,
+        aceProtected: true
+      },
+      {
+        id: '2',
+        name: 'Balancer Boost',
+        dex: 'Balancer + Curve',
+        output: (estimated * 1.002).toFixed(6),
+        gas: '0.0018',
+        successRate: 99.5,
+        aceProtected: true
+      },
+      {
+        id: '3',
+        name: 'Safe Route',
+        dex: '1inch Aggregation',
+        output: (estimated * 0.998).toFixed(6),
+        gas: '0.0009',
+        successRate: 99.9,
+        aceProtected: true
+      }
+    ]
+    
+    setRoutes(simulatedRoutes)
+    setSelectedRoute(simulatedRoutes[0])
+    setIsLoading(false)
+  }
+
+  useEffect(() => {
+    const timeoutId = setTimeout(calculateSwap, 300)
+    return () => clearTimeout(timeoutId)
+  }, [fromAmount, fromToken, toToken])
+
+  const handleSwapTokens = () => {
+    const temp = fromToken
+    setFromToken(toToken)
+    setToToken(temp)
+    setFromAmount(toAmount)
+  }
+
+  const executeSwap = async () => {
+    if (!address || !selectedRoute) {
+      alert('Please connect wallet and select a route')
+      return
+    }
+
+    setIsLoading(true)
+    try {
+      // Simulate swap execution
+      await new Promise(resolve => setTimeout(resolve, 2000))
+      
+      // In production, this would:
+      // 1. Check ACE (Atomic Commitment Engine) status
+      // 2. Execute through ASRE
+      // 3. Wait for confirmation
+      // 4. Update balances
+      
+      alert('Swap executed successfully!')
+      setFromAmount('')
+      setToAmount('')
+      setRoutes([])
+      
+    } catch (error) {
+      console.error('Swap failed:', error)
+      alert('Swap failed. Please try again.')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  return (
+    <div className="max-w-md mx-auto p-4">
+      <h2 className="text-2xl font-bold mb-6 text-center">Atomic Swap</h2>
+      
+      {/* Swap Interface */}
+      <div className="glass rounded-2xl p-6 space-y-4">
+        {/* From Token */}
+        <div className="space-y-2">
+          <div className="flex justify-between text-sm">
+            <span className="text-mist">From</span>
+            <span>Balance: 10.5 {fromToken.symbol}</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="flex-1">
+              <input
+                type="number"
+                value={fromAmount}
+                onChange={(e) => setFromAmount(e.target.value)}
+                placeholder="0.0"
+                className="w-full text-3xl bg-transparent outline-none"
+              />
+              <div className="text-sm text-mist mt-1">≈ $ {(parseFloat(fromAmount || '0') * (fromToken.price || 1)).toFixed(2)}</div>
+            </div>
+            <select
+              value={fromToken.symbol}
+              onChange={(e) => setFromToken(TOKENS.find(t => t.symbol === e.target.value) || TOKENS[0])}
+              className="glass px-4 py-3 rounded-xl"
+            >
+              {TOKENS.map((token) => (
+                <option key={token.symbol} value={token.symbol}>{token.symbol}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {/* Swap Button */}
+        <div className="flex justify-center">
+          <button
+            onClick={handleSwapTokens}
+            className="p-3 glass rounded-xl hover:bg-white/10 transition-colors -my-2 z-10"
+          >
+            <RefreshCw size={20} />
+          </button>
+        </div>
+
+        {/* To Token */}
+        <div className="space-y-2">
+          <div className="flex justify-between text-sm">
+            <span className="text-mist">To</span>
+            <span>Balance: 12458.75 {toToken.symbol}</span>
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="flex-1">
+              <div className="text-3xl">{toAmount || '0.0'}</div>
+              <div className="text-sm text-mist mt-1">≈ $ {(parseFloat(toAmount || '0') * (toToken.price || 1)).toFixed(2)}</div>
+            </div>
+            <select
+              value={toToken.symbol}
+              onChange={(e) => setToToken(TOKENS.find(t => t.symbol === e.target.value) || TOKENS[1])}
+              className="glass px-4 py-3 rounded-xl"
+            >
+              {TOKENS.map((token) => (
+                <option key={token.symbol} value={token.symbol}>{token.symbol}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Slippage Settings */}
+      <div className="glass rounded-xl p-4 mt-4">
+        <div className="flex justify-between items-center mb-3">
+          <span className="text-mist">Slippage Tolerance</span>
+          <span className="font-medium">{slippage}%</span>
+        </div>
+        <div className="flex gap-2">
+          {[0.1, 0.5, 1.0].map((value) => (
+            <button
+              key={value}
+              onClick={() => setSlippage(value)}
+              className={`flex-1 py-2 rounded-lg ${slippage === value ? 'bg-moss' : 'glass'}`}
+            >
+              {value}%
+            </button>
+          ))}
+          <input
+            type="number"
+            value={slippage}
+            onChange={(e) => setSlippage(parseFloat(e.target.value))}
+            className="w-20 glass px-3 rounded-lg text-center"
+            step="0.1"
+            min="0.1"
+            max="5"
+          />
+        </div>
+      </div>
+
+      {/* ASRE Routes */}
+      {routes.length > 0 && (
+        <div className="mt-6">
+          <h3 className="font-medium mb-3 flex items-center gap-2">
+            <Zap size={16} />
+            ASRE Optimized Routes
+          </h3>
+          <div className="space-y-2">
+            {routes.map((route) => (
+              <button
+                key={route.id}
+                onClick={() => setSelectedRoute(route)}
+                className={`w-full p-4 rounded-xl text-left transition-colors ${selectedRoute?.id === route.id ? 'bg-moss/20 border border-moss' : 'glass hover:bg-white/5'}`}
+              >
+                <div className="flex justify-between items-center mb-2">
+                  <span className="font-medium">{route.name}</span>
+                  <span className="text-lg">{route.output} {toToken.symbol}</span>
+                </div>
+                <div className="flex justify-between text-sm text-mist">
+                  <span>via {route.dex}</span>
+                  <div className="flex items-center gap-4">
+                    <span>Gas: {route.gas} MATIC</span>
+                    <span className="flex items-center gap-1">
+                      <Shield size={12} />
+                      {route.successRate}%
+                    </span>
+                    {route.aceProtected && (
+                      <span className="text-green-400 flex items-center gap-1">
+                        <AlertCircle size={12} />
+                        ACE
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Swap Info */}
+      {selectedRoute && (
+        <div className="glass rounded-xl p-4 mt-4 space-y-2">
+          <div className="flex justify-between">
+            <span className="text-mist">Rate</span>
+            <span>1 {fromToken.symbol} = {(parseFloat(toAmount) / parseFloat(fromAmount || '1')).toFixed(6)} {toToken.symbol}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-mist">Minimum Received</span>
+            <span>{(parseFloat(toAmount) * (1 - slippage / 100)).toFixed(6)} {toToken.symbol}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-mist">Price Impact</span>
+            <span className="text-green-400">0.12%</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-mist">ACE Protection</span>
+            <span className="text-green-400 flex items-center gap-1">
+              <AlertCircle size={14} />
+              100% Success Guarantee
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Action Button */}
+      <button
+        onClick={executeSwap}
+        disabled={isLoading || !fromAmount || !address || !selectedRoute}
+        className="w-full mt-6 py-4 bg-gradient-to-r from-moss to-mist text-white rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50 text-lg font-medium"
+      >
+        {isLoading ? 'Processing...' : 'Execute Atomic Swap'}
+      </button>
+    </div>
+  )
+}
+
+
+========== FILE: ./components/send/send-form.backup.tsx ==========
+
+'use client'
+
+import { useState, useEffect } from 'react'
+import { useWalletStore } from '@/lib/web3'
+import { Search, Wallet, QrCode, AlertCircle } from 'lucide-react'
+
+const isEthereumAddress = (address: string) => /^0x[a-fA-F0-9]{40}$/.test(address)
+
+export function SendForm() {
+  const { address } = useWalletStore()
+  const [step, setStep] = useState('address')
+  const [recipient, setRecipient] = useState('')
+  const [amount, setAmount] = useState('')
+  const [isValidAddress, setIsValidAddress] = useState(false)
+
+  useEffect(() => {
+    setIsValidAddress(isEthereumAddress(recipient))
+  }, [recipient])
+
+  return (
+    <div className="max-w-md mx-auto p-4">
+      <h2 className="text-2xl font-bold mb-6 text-center">Send Tokens</h2>
+      
+      {step === 'address' && (
+        <div>
+          <input
+            type="text"
+            value={recipient}
+            onChange={(e) => setRecipient(e.target.value)}
+            placeholder="Enter address"
+            className="w-full p-4 glass rounded-xl"
+          />
+          {isValidAddress && (
+            <button onClick={() => setStep('amount')} className="w-full mt-4 py-3 bg-moss rounded-xl">
+              Continue
+            </button>
+          )}
+        </div>
+      )}
+      
+      {step === 'amount' && (
+        <div>
+          <input
+            type="number"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            placeholder="0.0"
+            className="w-full p-4 glass rounded-xl text-2xl"
+          />
+          <button onClick={() => setStep('confirm')} className="w-full mt-4 py-3 bg-moss rounded-xl">
+            Continue
+          </button>
+        </div>
+      )}
+      
+      {step === 'confirm' && (
+        <div>
+          <div className="glass rounded-xl p-6 text-center">
+            <div className="text-3xl font-bold">{amount} LNC</div>
+            <div className="text-mist">to {recipient.slice(0, 10)}...</div>
+          </div>
+          <button className="w-full mt-4 py-3 bg-moss rounded-xl">
+            Confirm Send
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+
+========== FILE: ./components/send/send-form.tsx ==========
+
+'use client'
+
+import { useState, useEffect } from 'react'
+import { useWalletStore } from '@/lib/web3'
+import { Search, Wallet, QrCode, AlertCircle } from 'lucide-react'
+
+// Mock tokens for now - will be replaced with real contract addresses
+const TOKENS = [
+  { symbol: 'LNC', name: 'Lincoin', decimals: 18, address: '0x...', balance: '12458.75' },
+  { symbol: 'MATIC', name: 'Polygon', decimals: 18, address: '0x...', balance: '10.5' },
+  { symbol: 'ETH', name: 'Ethereum', decimals: 18, address: '0x...', balance: '1.5' },
+  { symbol: 'USDC', name: 'USD Coin', decimals: 6, address: '0x...', balance: '8000' },
+]
+
+interface VNTContact {
+  name: string
+  address: string
+  avatar: string
+}
+
+const VNT_CONTACTS: VNTContact[] = [
+  { name: 'Alice', address: '0x742d35Cc6634C0532925a3b844Bc454e4438f44e', avatar: '👩‍💻' },
+  { name: 'Bob', address: '0x53d284357ec70cE289D6D64134DfAc8E511c8a3D', avatar: '👨‍🎨' },
+  { name: 'DAO Treasury', address: '0xDAFEA492D9c6733ae3d56b7Ed1ADB60692c98Bc5', avatar: '🏛️' },
+]
+
+export function SendForm() {
+  const { address } = useWalletStore()
+  const [step, setStep] = useState<'address' | 'amount' | 'confirm'>('address')
+  const [recipient, setRecipient] = useState('')
+  const [amount, setAmount] = useState('')
+  const [selectedToken, setSelectedToken] = useState(TOKENS[0])
+  const [gasEstimate, setGasEstimate] = useState('0.001')
+  const [showVNT, setShowVNT] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
+
+  const handleSend = async () => {
+    if (!address) return
+    
+    setIsLoading(true)
+    try {
+      // Simulate sending
+      await new Promise(resolve => setTimeout(resolve, 2000))
+      
+      // Success - reset form
+      setRecipient('')
+      setAmount('')
+      setStep('address')
+      alert('Transaction sent successfully!')
+      
+    } catch (error: any) {
+      console.error('Send error:', error)
+      alert(`Failed to send: ${error.message}`)
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const selectVNTContact = (contact: VNTContact) => {
+    setRecipient(contact.address)
+    setShowVNT(false)
+  }
+
+  return (
+    <div className="max-w-md mx-auto p-4">
+      <h2 className="text-2xl font-bold mb-6 text-center">Send Tokens</h2>
+      
+      {/* Progress Steps */}
+      <div className="flex justify-between mb-8 relative">
+        <div className="flex flex-col items-center">
+          <div className={`w-8 h-8 rounded-full flex items-center justify-center mb-2 ${step === 'address' ? 'bg-moss text-white' : 'bg-white/10'}`}>
+            1
+          </div>
+          <span className="text-xs">Address</span>
+        </div>
+        <div className="flex flex-col items-center">
+          <div className={`w-8 h-8 rounded-full flex items-center justify-center mb-2 ${step === 'amount' ? 'bg-moss text-white' : 'bg-white/10'}`}>
+            2
+          </div>
+          <span className="text-xs">Amount</span>
+        </div>
+        <div className="flex flex-col items-center">
+          <div className={`w-8 h-8 rounded-full flex items-center justify-center mb-2 ${step === 'confirm' ? 'bg-moss text-white' : 'bg-white/10'}`}>
+            3
+          </div>
+          <span className="text-xs">Confirm</span>
+        </div>
+        <div className="absolute top-4 left-4 right-4 h-0.5 bg-white/10 -z-10"></div>
+      </div>
+
+{/* Step 1: Address Input */}
+      {step === 'address' && (
+        <div className="space-y-4">
+          <div className="relative">
+            <input
+              type="text"
+              value={recipient}
+              onChange={(e) => setRecipient(e.target.value)}
+              placeholder="Enter address or VNT name"
+              className="w-full p-4 glass rounded-xl pl-12 text-white placeholder-gray-400"
+            />
+            <Search className="absolute left-4 top-4 text-mist" size={20} />
+            <button
+              onClick={() => setShowVNT(!showVNT)}
+              className="absolute right-4 top-4 text-moss hover:text-white transition-colors"
+            >
+              <QrCode size={20} />
+            </button>
+          </div>
+          
+          <div className="text-center">
+            <button
+              onClick={() => setRecipient(address || '')}
+              className="text-moss text-sm flex items-center gap-1 mx-auto hover:text-white transition-colors"
+            >
+              <Wallet size={14} />
+              Send to myself
+            </button>
+          </div>
+
+          {/* VNT Contacts */}
+          {showVNT && (
+            <div className="glass rounded-xl p-4 mt-4">
+              <h3 className="font-medium mb-3">VNT Contacts</h3>
+              <div className="space-y-2">
+                {VNT_CONTACTS.map((contact) => (
+                  <button
+                    key={contact.address}
+                    onClick={() => selectVNTContact(contact)}
+                    className="flex items-center gap-3 p-3 hover:bg-white/5 rounded-lg w-full transition-colors"
+                  >
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-moss/30 to-mist/30 flex items-center justify-center text-lg">
+                      {contact.avatar}
+                    </div>
+                    <div className="text-left">
+                      <p className="font-medium">{contact.name}</p>
+                      <p className="text-xs text-mist">{contact.address.slice(0, 8)}...{contact.address.slice(-6)}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {recipient && (
+            <button
+              onClick={() => setStep('amount')}
+              className="w-full py-3 bg-gradient-to-r from-moss to-mist text-white rounded-xl hover:opacity-90 transition-opacity"
+            >
+              Continue
+            </button>
+          )}
+        </div>
+      )}
+
+           {/* Step 2: Amount Input */}
+      {step === 'amount' && (
+        <div className="space-y-4">
+          <div className="glass rounded-xl p-4">
+            <div className="flex justify-between items-center mb-4">
+              <span className="text-mist">You send</span>
+              <span className="text-sm">Balance: {selectedToken.balance} {selectedToken.symbol}</span>
+            </div>
+            
+            <div className="flex items-center gap-2">
+              <input
+                type="number"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                placeholder="0.0"
+                className="flex-1 text-2xl bg-transparent outline-none text-white"
+              />
+              <select
+                value={selectedToken.symbol}
+                onChange={(e) => setSelectedToken(TOKENS.find(t => t.symbol === e.target.value) || TOKENS[0])}
+                className="glass px-3 py-2 rounded-lg text-white"
+              >
+                {TOKENS.map((token) => (
+                  <option key={token.symbol} value={token.symbol}>
+                    {token.symbol}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="glass rounded-xl p-4">
+            <div className="flex justify-between text-sm mb-2">
+              <span className="text-mist">Network Fee</span>
+              <span>{gasEstimate} MATIC</span>
+            </div>
+            <div className="flex justify-between text-sm mb-2">
+              <span className="text-mist">ACE Guarantee</span>
+              <span className="text-green-400">Active</span>
+            </div>
+            <div className="flex justify-between font-medium pt-2 border-t border-white/10">
+              <span>Total Cost</span>
+              <span>{(parseFloat(amount || '0') + parseFloat(gasEstimate)).toFixed(4)} {selectedToken.symbol}</span>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <button
+              onClick={() => setStep('confirm')}
+              disabled={!amount || parseFloat(amount) <= 0}
+              className="w-full py-3 bg-gradient-to-r from-moss to-mist text-white rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50"
+            >
+              Continue
+            </button>
+            <button
+              onClick={() => setStep('address')}
+              className="w-full py-3 glass rounded-xl hover:bg-white/10 transition-colors"
+            >
+              Back
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Step 3: Confirmation */}
+      {step === 'confirm' && (
+        <div className="space-y-4">
+          <div className="glass rounded-xl p-6 text-center">
+            <div className="text-3xl font-bold mb-2">{amount} {selectedToken.symbol}</div>
+            <div className="text-mist text-sm">to</div>
+            <div className="font-mono text-sm mt-2 break-all bg-black/30 p-3 rounded-lg">
+              {recipient}
+            </div>
+          </div>
+
+          <div className="glass rounded-xl p-4 space-y-3">
+            <div className="flex justify-between">
+              <span className="text-mist">Token</span>
+              <span>{selectedToken.name} ({selectedToken.symbol})</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-mist">Network</span>
+              <span>Polygon Amoy</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-mist">Fee</span>
+              <span className="text-green-400">$1 Fixed (GHV Active)</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-mist">Guarantee</span>
+              <span className="flex items-center gap-1 text-green-400">
+                <AlertCircle size={14} />
+                ACE Protected
+              </span>
+            </div>
+          </div>
+ 
+          <div className="space-y-3">
+            {!address ? (
+              <div className="p-4 bg-red-500/10 border border-red-500/20 rounded-xl">
+                <p className="text-red-400 text-sm">Please connect your wallet first</p>
+              </div>
+            ) : (
+              <button
+                onClick={handleSend}
+                disabled={isLoading}
+                className="w-full py-3 bg-gradient-to-r from-moss to-mist text-white rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50"
+              >
+                {isLoading ? (
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    Sending...
+                  </div>
+                ) : (
+                  'Confirm & Send'
+                )}
+              </button>
+            )}
+
+            <button
+              onClick={() => setStep('amount')}
+              className="w-full py-3 glass rounded-xl hover:bg-white/10 transition-colors"
+            >
+              Back
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+
+========== FILE: ./components/icons/crypto-icons.tsx ==========
+
+'use client'
+
+import { 
+  SiBitcoin, 
+  SiEthereum,
+  SiSolana,
+  SiBinance,
+  SiPolkadot,
+  SiCardano,
+  SiDogecoin,
+  SiLitecoin
+} from 'react-icons/si'
+
+interface CryptoIconProps {
+  symbol: string
+  size?: number
+}
+
+export function CryptoIcon({ symbol, size = 24 }: CryptoIconProps) {
+  const icons: Record<string, React.ReactNode> = {
+    'BTC': <SiBitcoin size={size} className="text-orange-500" />,
+    'ETH': <SiEthereum size={size} className="text-gray-800" />,
+    'SOL': <SiSolana size={size} className="text-purple-500" />,
+    'BNB': <SiBinance size={size} className="text-yellow-500" />,
+    'DOT': <SiPolkadot size={size} className="text-pink-500" />,
+    'ADA': <SiCardano size={size} className="text-blue-500" />,
+    'DOGE': <SiDogecoin size={size} className="text-yellow-400" />,
+    'LTC': <SiLitecoin size={size} className="text-gray-400" />,
+    'LNC': <div className="p-1 rounded bg-gradient-to-r from-moss to-mist">
+      <span className="text-white text-xs font-bold">LN</span>
+    </div>
+  }
+
+  return icons[symbol] || (
+    <div className="p-1 rounded bg-gradient-to-r from-moss/20 to-mist/20">
+      <span className="text-dawn text-xs font-medium">{symbol.slice(0, 2)}</span>
+    </div>
+  )
+}
+
+
+========== FILE: ./components/settings/settings-panel.tsx ==========
+
+'use client'
+
+import { useState } from 'react'
+import { ChevronRight } from 'lucide-react'
+import { CONTRACTS, NETWORK } from '@/lib/contracts'
+
+export function SettingsPanel() {
+  return (
+    <div className="space-y-0">
+      {/* Header */}
+      <div className="p-4 border-b border-slate-800">
+        <h1 className="text-2xl font-bold">Settings</h1>
+      </div>
+
+      {/* Settings List */}
+      <div className="divide-y divide-slate-800">
+        {/* General */}
+        <SettingItem
+          title="General"
+          description="Currency conversion, primary currency, language and search engine."
+        />
+
+        {/* Security & Privacy */}
+        <SettingItem
+          title="Security & Privacy"
+          description="Privacy settings, MetaMetrics, private key, and Secret Recovery Phrase."
+        />
+
+        {/* Advanced */}
+        <SettingItem
+          title="Advanced"
+          description="Access developer features, reset account, setup testnets, state logs, IPFS gateway and custom RPC."
+        />
+
+        {/* Backup and sync */}
+        <SettingItem
+          title="Backup and sync"
+          description="Back up your accounts and sync settings."
+        />
+
+        {/* Notifications */}
+        <SettingItem
+          title="Notifications"
+          description="Manage your notifications"
+        />
+
+        {/* Contacts */}
+        <SettingItem
+          title="Contacts"
+          description="Add, edit, remove, and manage your accounts."
+        />
+
+        {/* Buy & Sell Crypto */}
+        <SettingItem
+          title="Buy & Sell Crypto"
+          description="Region & more..."
+        />
+
+        {/* Experimental */}
+        <SettingItem
+          title="Experimental"
+          description="WalletConnect & more..."
+        />
+
+        {/* About Linazchain */}
+        <SettingItem
+          title="About Linazchain"
+          description={`Version 1.0.0 • Network: ${NETWORK.name}`}
+        />
+
+        {/* Request a feature */}
+        <button className="w-full p-4 text-left hover:bg-slate-900/50 transition-colors">
+          <p className="font-semibold">Request a feature</p>
+        </button>
+
+        {/* Contact support */}
+        <button className="w-full p-4 text-left hover:bg-slate-900/50 transition-colors">
+          <p className="font-semibold">Contact support</p>
+        </button>
+
+        {/* Lock/Disconnect */}
+        <button className="w-full p-4 text-left hover:bg-slate-900/50 transition-colors text-linaz-primary">
+          <p className="font-semibold">Lock Wallet</p>
+        </button>
+      </div>
+
+      {/* Contract Info Section */}
+      <div className="p-4 mt-4">
+        <div className="card-secondary space-y-2">
+          <h3 className="label-info mb-3">DEPLOYED CONTRACTS</h3>
+          <div className="space-y-2 text-xs">
+            {Object.entries(CONTRACTS).map(([name, address]) => (
+              <div key={name} className="flex justify-between items-center py-1">
+                <span className="text-slate-400">{name}</span>
+                <span className="text-slate-300 font-mono text-[10px]">
+                  {address.slice(0, 6)}...{address.slice(-4)}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function SettingItem({ 
+  title, 
+  description 
+}: { 
+  title: string
+  description: string
+}) {
+  return (
+    <button className="w-full p-4 text-left hover:bg-slate-900/50 transition-colors group">
+      <div className="flex items-center justify-between">
+        <div className="flex-1 pr-4">
+          <p className="font-semibold mb-1">{title}</p>
+          <p className="text-sm text-slate-400 leading-snug">{description}</p>
+        </div>
+        <ChevronRight 
+          size={20} 
+          className="text-slate-600 group-hover:text-slate-400 transition-colors flex-shrink-0" 
+        />
+      </div>
+    </button>
+  )
+}
+
+
+========== FILE: ./components/wallet/ace-status.tsx ==========
+
+'use client'
+
+import { useState, useEffect } from 'react'
+import { Shield, Zap, Clock, CheckCircle, XCircle, AlertCircle } from 'lucide-react'
+
+interface ACETransaction {
+  id: string
+  description: string
+  status: 'pending' | 'executing' | 'success' | 'failed' | 'rolled-back'
+  steps: number
+  completedSteps: number
+  estimatedTime: number // seconds
+  createdAt: Date
+}
+
+export function ACEStatus() {
+  const [transactions, setTransactions] = useState<ACETransaction[]>([
+    { 
+      id: '1', 
+      description: 'Swap 1000 USDC to SOL', 
+      status: 'executing', 
+      steps: 4, 
+      completedSteps: 2,
+      estimatedTime: 45,
+      createdAt: new Date(Date.now() - 30000) // 30 seconds ago
+    },
+    { 
+      id: '2', 
+      description: 'Bridge BTC to Ethereum', 
+      status: 'success', 
+      steps: 3, 
+      completedSteps: 3,
+      estimatedTime: 0,
+      createdAt: new Date(Date.now() - 120000) // 2 minutes ago
+    },
+    { 
+      id: '3', 
+      description: 'Stake 5000 LNC', 
+      status: 'pending', 
+      steps: 2, 
+      completedSteps: 0,
+      estimatedTime: 30,
+      createdAt: new Date(Date.now() - 10000) // 10 seconds ago
+    },
+  ])
+
+  const getStatusIcon = (status: ACETransaction['status']) => {
+    switch (status) {
+      case 'pending':
+        return <Clock size={16} className="text-yellow-400" />
+      case 'executing':
+        return <Zap size={16} className="text-linaz-primary animate-pulse" />
+      case 'success':
+        return <CheckCircle size={16} className="text-green-400" />
+      case 'failed':
+      case 'rolled-back':
+        return <XCircle size={16} className="text-red-400" />
+      default:
+        return <AlertCircle size={16} className="text-slate-400" />
+    }
+  }
+
+  const getStatusColor = (status: ACETransaction['status']) => {
+    switch (status) {
+      case 'pending': return 'bg-yellow-400/20 text-yellow-400'
+      case 'executing': return 'bg-linaz-primary/20 text-linaz-primary'
+      case 'success': return 'bg-green-400/20 text-green-400'
+      case 'failed':
+      case 'rolled-back': return 'bg-red-400/20 text-red-400'
+      default: return 'bg-slate-400/20 text-slate-400'
+    }
+  }
+
+return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Shield size={20} className="text-linaz-primary" />
+          <h3 className="text-lg font-semibold">ACE Transactions</h3>
+        </div>
+        <div className="text-xs px-2 py-1 bg-linaz-primary/20 text-linaz-primary rounded">
+          {transactions.filter(t => t.status === 'executing' || t.status === 'pending').length} Active
+        </div>
+      </div>
+
+      <div className="space-y-3">
+        {transactions.map((tx) => (
+          <div key={tx.id} className="card-secondary">
+            <div className="flex justify-between items-start mb-3">
+              <div className="flex-1">
+                <p className="font-semibold mb-1">{tx.description}</p>
+                <div className="flex items-center gap-2">
+                  <span className={`px-2 py-0.5 rounded text-xs font-semibold ${getStatusColor(tx.status)}`}>
+                    {tx.status.toUpperCase()}
+                  </span>
+                  <span className="text-xs text-slate-400">
+                    {tx.completedSteps}/{tx.steps} steps
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center gap-1">
+                {getStatusIcon(tx.status)}
+              </div>
+            </div>
+
+            {/* Progress bar */}
+            <div className="mb-2">
+              <div className="h-1 bg-slate-800 rounded-full overflow-hidden">
+                <div 
+                  className={`h-full rounded-full ${
+                    tx.status === 'success' ? 'bg-green-400' :
+                    tx.status === 'failed' || tx.status === 'rolled-back' ? 'bg-red-400' :
+                    'bg-linaz-primary'
+                  }`}
+                  style={{ width: `${(tx.completedSteps / tx.steps) * 100}%` }}
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-between items-center text-xs text-slate-400">
+              <div className="flex items-center gap-1">
+                <Clock size={12} />
+                <span>
+                  {tx.status === 'executing' ? `${tx.estimatedTime}s remaining` : 
+                   tx.status === 'pending' ? 'Waiting for confirmation' :
+                   'Completed'}
+                </span>
+              </div>
+              <span>
+                {Math.floor((Date.now() - tx.createdAt.getTime()) / 1000)}s ago
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="p-3 bg-linaz-primary/5 border border-linaz-primary/20 rounded-lg">
+        <div className="flex items-start gap-2">
+          <Shield size={16} className="text-linaz-primary mt-0.5 flex-shrink-0" />
+          <div>
+            <p className="text-sm font-semibold mb-1">Atomic Commitment Engine</p>
+            <p className="text-xs text-slate-400">
+              Guarantees 100% success or 100% rollback. All multi-chain transactions are executed atomically with zero stuck funds risk.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+
+========== FILE: ./components/wallet/ghv-status.tsx ==========
+
+'use client'
+
+import { useState, useEffect } from 'react'
+import { TrendingUp, TrendingDown, DollarSign, Shield, AlertTriangle, BarChart3 } from 'lucide-react'
+
+export function GHVStatus() {
+  const [ghvStats, setGhvStats] = useState({
+    totalCollateral: 1250000,
+    l1GasCoverage: 45, // days
+    l2GasCoverage: 90, // days
+    dailyVolume: 250000,
+    reserveHealth: 95, // percentage
+    lastStressTest: '2024-01-15',
+  })
+
+  const [gasPrices, setGasPrices] = useState([
+    { chain: 'Ethereum', current: 45, change: 2.5 },
+    { chain: 'Polygon', current: 0.2, change: -0.5 },
+    { chain: 'Arbitrum', current: 0.15, change: 0.1 },
+    { chain: 'Optimism', current: 0.12, change: -0.2 },
+  ])
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Shield size={20} className="text-green-400" />
+          <h3 className="text-lg font-semibold">Gas Hedging Vault</h3>
+        </div>
+        <div className={`px-2 py-1 rounded text-xs font-bold ${
+          ghvStats.reserveHealth > 90 ? 'bg-green-400/20 text-green-400' :
+          ghvStats.reserveHealth > 70 ? 'bg-yellow-400/20 text-yellow-400' :
+          'bg-red-400/20 text-red-400'
+        }`}>
+          {ghvStats.reserveHealth}% Healthy
+        </div>
+      </div>
+
+      {/* Main Stats */}
+      <div className="grid grid-cols-2 gap-3">
+        <div className="card-secondary">
+          <div className="flex items-center gap-2 mb-2">
+            <DollarSign size={16} className="text-green-400" />
+            <p className="label-info">Total Collateral</p>
+          </div>
+          <p className="text-2xl font-bold">${(ghvStats.totalCollateral).toLocaleString()}</p>
+          <p className="text-xs text-slate-400">In LNC & Stable Assets</p>
+        </div>
+
+        <div className="card-secondary">
+          <div className="flex items-center gap-2 mb-2">
+            <Shield size={16} className="text-linaz-primary" />
+            <p className="label-info">L1 Gas Coverage</p>
+          </div>
+          <p className="text-2xl font-bold">{ghvStats.l1GasCoverage}</p>
+          <p className="text-xs text-slate-400">Days of buffer</p>
+        </div>
+      </div>
+      {/* Gas Price Monitor */}
+      <div className="card-primary">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
+            <BarChart3 size={18} className="text-linaz-primary" />
+            <h4 className="font-semibold">Live Gas Prices</h4>
+          </div>
+          <span className="text-xs text-slate-400">GHV Absorbed</span>
+        </div>
+
+        <div className="space-y-3">
+          {gasPrices.map((gas) => (
+            <div key={gas.chain} className="flex justify-between items-center">
+              <div>
+                <p className="font-medium text-sm">{gas.chain}</p>
+                <p className="text-xs text-slate-400">Mainnet</p>
+              </div>
+              <div className="text-right">
+                <div className="flex items-center gap-2">
+                  <p className="font-bold">${gas.current.toFixed(2)}</p>
+                  <div className={`flex items-center ${gas.change >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                    {gas.change >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+                    <span className="text-xs font-bold">{Math.abs(gas.change)}%</span>
+                  </div>
+                </div>
+                <p className="text-xs text-slate-400">per transaction</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4 pt-4 border-t border-slate-800">
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-slate-400">Your Fixed Fee</span>
+            <span className="font-bold text-green-400">$1.00</span>
+          </div>
+          <p className="text-xs text-slate-400 mt-1">
+            Regardless of gas volatility, you always pay $1 per transaction
+          </p>
+        </div>
+      </div>
+
+      {/* Health Indicators */}
+      <div className="card-secondary space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <AlertTriangle size={16} className="text-yellow-400" />
+            <span className="text-sm font-medium">Stress Test Results</span>
+          </div>
+          <span className="text-xs text-green-400 font-bold">PASSED</span>
+        </div>
+        
+        <div className="space-y-2">
+          <div>
+            <div className="flex justify-between text-xs text-slate-400 mb-1">
+              <span>Liquidity Buffer</span>
+              <span>{ghvStats.l2GasCoverage} days</span>
+            </div>
+            <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-green-400 rounded-full" 
+                style={{ width: `${Math.min(ghvStats.l2GasCoverage, 100)}%` }}
+              />
+            </div>
+          </div>
+
+          <div>
+            <div className="flex justify-between text-xs text-slate-400 mb-1">
+              <span>Daily Volume Coverage</span>
+              <span>${ghvStats.dailyVolume.toLocaleString()}</span>
+            </div>
+            <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-linaz-primary rounded-full" 
+                style={{ width: `${Math.min((ghvStats.dailyVolume / 1000000) * 100, 100)}%` }}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+
+========== FILE: ./components/wallet/dashboard.tsx ==========
+
+'use client'
+
+import { BalanceCard } from './balance-card'
+import { AssetList } from './asset-list'
+import { TransactionHistory } from './transaction-history'
+import { VNTManager } from './vnt-manager'
+import { ACEStatus } from './ace-status'
+import { GHVStatus } from './ghv-status'
+import { useState } from 'react'
+import { Shield, Zap, BarChart3, Users } from 'lucide-react'
+
+export function Dashboard() {
+  const [activeSection, setActiveSection] = useState<'assets' | 'vnt' | 'ace' | 'ghv'>('assets')
+
+  return (
+    <div className="space-y-6">
+      {/* Balance Card */}
+      <BalanceCard />
+
+      {/* Section Tabs */}
+      <div className="flex gap-2 overflow-x-auto pb-2">
+        <button
+          onClick={() => setActiveSection('assets')}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
+            activeSection === 'assets' 
+              ? 'bg-blue-500 text-white' 
+              : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+          }`}
+        >
+          <BarChart3 size={16} />
+          Assets
+        </button>
+        <button
+          onClick={() => setActiveSection('vnt')}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
+            activeSection === 'vnt' 
+              ? 'bg-blue-500 text-white' 
+              : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+          }`}
+        >
+          <Users size={16} />
+          VNTs
+        </button>
+        <button
+          onClick={() => setActiveSection('ace')}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
+            activeSection === 'ace' 
+              ? 'bg-blue-500 text-white' 
+              : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+          }`}
+        >
+          <Zap size={16} />
+          ACE
+        </button>
+        <button
+          onClick={() => setActiveSection('ghv')}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
+            activeSection === 'ghv' 
+              ? 'bg-blue-500 text-white' 
+              : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+          }`}
+        >
+          <Shield size={16} />
+          GHV
+        </button>
+      </div>
+
+      {/* Active Section Content */}
+      <div className="space-y-6">
+        {activeSection === 'assets' && (
+          <>
+            <AssetList />
+            <TransactionHistory />
+          </>
+        )}
+        
+        {activeSection === 'vnt' && <VNTManager />}
+        {activeSection === 'ace' && <ACEStatus />}
+        {activeSection === 'ghv' && <GHVStatus />}
+      </div>
+    </div>
+  )
+}
+
+
+========== FILE: ./components/wallet/balance-card.tsx ==========
+
+'use client'
+
+import { Eye, EyeOff, Send, Download, Plus, Zap, Shield } from 'lucide-react'
+import { useState } from 'react'
+
+export function BalanceCard() {
+  const [showBalance, setShowBalance] = useState(true)
+
+  const balance = 12458.75
+  const usdValue = 12458.75
+
+  return (
+    <div className="card-accent border border-sage-600/30">
+      <div className="flex justify-between items-start mb-6">
+        <div>
+          <p className="text-sm text-sage-400 mb-2">Total Balance</p>
+          {showBalance ? (
+            <div>
+              <h2 className="text-3xl font-bold mb-1 text-gradient-sage">${usdValue.toLocaleString('en-US', { minimumFractionDigits: 2 })}</h2>
+              <p className="text-sage-400 text-sm">{balance.toLocaleString()} LNC</p>
+            </div>
+          ) : (
+            <div>
+              <h2 className="text-3xl font-bold mb-1 text-sage-300">••••••</h2>
+              <p className="text-sage-400 text-sm">•••••• LNC</p>
+            </div>
+          )}
+        </div>
+        <button
+          onClick={() => setShowBalance(!showBalance)}
+          className="p-2 hover:bg-sage-800/20 rounded-lg transition-colors"
+        >
+          {showBalance ? <Eye size={20} className="text-sage-400" /> : <EyeOff size={20} className="text-sage-400" />}
+        </button>
+      </div>
+
+      {/* Action Buttons */}
+      <div className="grid grid-cols-3 gap-3">
+        <button className="flex flex-col items-center justify-center p-3 bg-sage-800/20 hover:bg-sage-700/30 rounded-lg transition-colors border border-sage-600/20">
+          <div className="p-2 bg-gradient-to-br from-azure-500/20 to-azure-600/20 rounded-lg mb-2">
+            <Send size={20} className="text-azure-400" />
+          </div>
+          <span className="text-sm font-medium text-sage-300">Send</span>
+        </button>
+        
+        <button className="flex flex-col items-center justify-center p-3 bg-sage-800/20 hover:bg-sage-700/30 rounded-lg transition-colors border border-sage-600/20">
+          <div className="p-2 bg-gradient-to-br from-sage-500/20 to-sage-600/20 rounded-lg mb-2">
+            <Download size={20} className="text-sage-400" />
+          </div>
+          <span className="text-sm font-medium text-sage-300">Receive</span>
+        </button>
+        
+        <button className="flex flex-col items-center justify-center p-3 bg-sage-800/20 hover:bg-sage-700/30 rounded-lg transition-colors border border-sage-600/20">
+          <div className="p-2 bg-gradient-to-br from-midnight-500/20 to-midnight-600/20 rounded-lg mb-2">
+            <Plus size={20} className="text-midnight-300" />
+          </div>
+          <span className="text-sm font-medium text-sage-300">Buy</span>
+        </button>
+      </div>
+
+      {/* Protocol Status */}
+      <div className="mt-6 pt-4 border-t border-sage-700/30 grid grid-cols-2 gap-3 text-sm">
+        <div className="flex items-center gap-2">
+          <div className="p-1.5 rounded-lg bg-sage-500/10">
+            <Zap size={14} className="text-sage-400" />
+          </div>
+          <div>
+            <p className="text-sage-400 text-xs">ACE Status</p>
+            <p className="text-sage-300 font-medium">Active</p>
+          </div>
+        </div>
+        
+        <div className="flex items-center gap-2">
+          <div className="p-1.5 rounded-lg bg-azure-500/10">
+            <Shield size={14} className="text-azure-400" />
+          </div>
+          <div>
+            <p className="text-sage-400 text-xs">VAA Status</p>
+            <p className="text-sage-300 font-medium">Ready</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+
+========== FILE: ./components/wallet/transaction-history.tsx ==========
+
+'use client'
+
+import { ArrowUpRight, ArrowDownLeft, InfoIcon } from 'lucide-react'
+import { useState } from 'react'
+
+interface Transaction {
+  id: string
+  type: 'send' | 'receive' | 'swap' | 'stake'
+  amount: string
+  asset: string
+  status: 'success' | 'pending' | 'failed'
+  timestamp: string
+  toFrom: string
+}
+
+const MOCK_TRANSACTIONS: Transaction[] = [
+  { id: '1', type: 'send', amount: '100', asset: 'USDC', status: 'success', timestamp: '2 hours ago', toFrom: '0x742d...89Ab' },
+  { id: '2', type: 'receive', amount: '50', asset: 'LNC', status: 'success', timestamp: '5 hours ago', toFrom: 'Exchange' },
+  { id: '3', type: 'swap', amount: '1000', asset: 'USDC → SOL', status: 'pending', timestamp: '10 minutes ago', toFrom: 'DEX' },
+  { id: '4', type: 'stake', amount: '5000', asset: 'LNC', status: 'success', timestamp: '1 day ago', toFrom: 'V-GOV DAO' },
+]
+
+export function TransactionHistory() {
+  const [showInfo, setShowInfo] = useState(false)
+
+  const getIcon = (type: Transaction['type']) => {
+    switch (type) {
+      case 'send':
+      case 'swap':
+        return <ArrowUpRight size={18} className="text-red-400" />
+      case 'receive':
+      case 'stake':
+        return <ArrowDownLeft size={18} className="text-green-400" />
+      default:
+        return <ArrowUpRight size={18} />
+    }
+  }
+
+  return (
+    <div>
+      <div className="flex justify-between items-center mb-4">
+        <h3 className="text-lg font-semibold">Recent Transactions</h3>
+        <button
+          onClick={() => setShowInfo(!showInfo)}
+          className="p-1 hover:bg-slate-800 rounded"
+        >
+          <InfoIcon size={16} className="text-slate-400" />
+        </button>
+      </div>
+
+      {showInfo && (
+        <div className="mb-4 p-2 bg-purple-500/10 border border-purple-500/20 rounded text-xs">
+          <p>Complete transaction history with atomic finality guarantee by ACE</p>
+        </div>
+      )}
+
+      <div className="space-y-2">
+        {MOCK_TRANSACTIONS.map((tx) => (
+          <div key={tx.id} className="card-secondary flex items-center gap-3">
+            <div className="flex-shrink-0">
+              {getIcon(tx.type)}
+            </div>
+            <div className="flex-1">
+              <p className="font-semibold capitalize">{tx.type}</p>
+              <p className="text-xs text-slate-400">{tx.toFrom}</p>
+            </div>
+            <div className="text-right">
+              <p className="font-semibold">{tx.amount} {tx.asset}</p>
+              <p className="text-xs text-slate-400">{tx.timestamp}</p>
+            </div>
+            <div className={`px-2 py-1 rounded text-xs font-semibold ${
+              tx.status === 'success' ? 'bg-green-400/20 text-green-400' :
+              tx.status === 'pending' ? 'bg-yellow-400/20 text-yellow-400' :
+              'bg-red-400/20 text-red-400'
+            }`}>
+              {tx.status === 'pending' ? '⏳' : tx.status === 'success' ? '✓' : '✗'}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+
+========== FILE: ./components/wallet/quick-actions.tsx ==========
+
+'use client'
+
+import { Send, Download, ArrowRightLeft, TrendingUp } from 'lucide-react'
+import { useState } from 'react'
+
+interface QuickActionsProps {
+  onAction: (action: string) => void
+}
+
+export function QuickActions({ onAction }: QuickActionsProps) {
+  const [hovered, setHovered] = useState<string | null>(null)
+
+  const actions = [
+    { id: 'send', label: 'Send', icon: Send, color: 'from-moss to-moss/80' },
+    { id: 'receive', label: 'Receive', icon: Download, color: 'from-mist to-mist/80' },
+    { id: 'swap', label: 'Swap', icon: ArrowRightLeft, color: 'from-moss/60 to-mist/60' },
+    { id: 'stake', label: 'Stake', icon: TrendingUp, color: 'from-mist/60 to-moss/60' },
+  ]
+
+  return (
+    <div className="grid grid-cols-4 gap-3">
+      {actions.map((action) => (
+        <button
+          key={action.id}
+          onClick={() => onAction(action.id)}
+          onMouseEnter={() => setHovered(action.id)}
+          onMouseLeave={() => setHovered(null)}
+          className="flex flex-col items-center gap-2 p-3 rounded-xl transition-all duration-300 hover:bg-white/5"
+        >
+          <div className={`p-3 rounded-xl bg-gradient-to-br ${action.color} transition-transform duration-300 ${
+            hovered === action.id ? 'scale-110' : 'scale-100'
+          }`}>
+            <action.icon size={22} className="text-dawn" />
+          </div>
+          <span className="text-sm font-medium">{action.label}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+
+========== FILE: ./components/wallet/asset-grid.tsx ==========
+
+'use client'
+import { Coins, Circle, Bitcoin, DollarSign, Sparkles } from 'lucide-react'
+import { useState } from 'react'
+
+interface Asset {
+  id: string
+  name: string
+  symbol: string
+  amount: number
+  value: number
+  change: number
+  icon: string
+}
+
+const assets: Asset[] = [
+  { id: '1', name: 'Lincoin', symbol: 'LNC', amount: 12458.75, value: 12458.75, change: 2.5, icon: 'Coins' },
+  { id: '2', name: 'Ethereum', symbol: 'ETH', amount: 1.5, value: 3450, change: 1.2, icon: 'Ethereum' },
+  { id: '3', name: 'Bitcoin', symbol: 'BTC', amount: 0.25, value: 10500, change: 0.8, icon: 'Bitcoin' },
+  { id: '4', name: 'USD Coin', symbol: 'USDC', amount: 8000, value: 8000, change: 0, icon: 'DollarSign' },
+]
+
+const iconMap = {
+  Coins,
+  Ethereum: Circle,
+  Bitcoin,
+  DollarSign,
+}
+
+export function AssetGrid() {
+  const [selected, setSelected] = useState<string | null>(null)
+  
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="font-semibold">Your Assets</h3>
+        <Sparkles size={16} className="text-mist" />
+      </div>
+      
+      <div className="space-y-2">
+        {assets.map((asset) => {
+          const Icon = iconMap[asset.icon as keyof typeof iconMap]
+          
+          return (
+            <button
+              key={asset.id}
+              onClick={() => setSelected(selected === asset.id ? null : asset.id)}
+              className={`w-full p-4 rounded-xl transition-all duration-300 ${
+                selected === asset.id ? 'glass' : 'hover:bg-white/5'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 rounded-lg bg-gradient-to-br from-moss/20 to-mist/20">
+                    <Icon size={20} className="text-moss" />
+                  </div>
+                  <div className="text-left">
+                    <p className="font-medium">{asset.symbol}</p>
+                    <p className="text-xs text-mist">{asset.name}</p>
+                  </div>
+                </div>
+                
+                <div className="text-right">
+                  <p className="font-medium">${asset.value.toLocaleString()}</p>
+                  <p className={`text-xs ${asset.change >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                    {asset.change >= 0 ? '+' : ''}{asset.change}%
+                  </p>
+                </div>
+              </div>
+              
+              {selected === asset.id && (
+                <div className="mt-3 pt-3 border-t border-white/10 text-xs text-mist animate-slide-down">
+                  <p>Balance: {asset.amount.toLocaleString()} {asset.symbol}</p>
+                  <p className="mt-1">Value: ${asset.value.toLocaleString()}</p>
+                </div>
+              )}
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
+
+
+========== FILE: ./components/wallet/connect-button.tsx ==========
+
+'use client'
+
+import { useWalletStore, formatAddress } from '@/lib/web3'
+import { Wallet, ExternalLink } from 'lucide-react'
+import { useState } from 'react'
+
+export function WalletConnectButton() {
+  const { address, isConnected, isConnecting, connect, disconnect } = useWalletStore()
+  const [showMenu, setShowMenu] = useState(false)
+
+  const handleConnect = async () => {
+    try {
+      await connect('metamask')
+    } catch (error) {
+      console.error('Connection failed:', error)
+    }
+  }
+
+  if (!isConnected) {
+    return (
+      <button
+        onClick={handleConnect}
+        disabled={isConnecting}
+        className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-moss to-mist text-white rounded-xl hover:opacity-90 transition-opacity disabled:opacity-50"
+      >
+        <Wallet size={18} />
+        <span>{isConnecting ? 'Connecting...' : 'Connect Wallet'}</span>
+      </button>
+    )
+  }
+
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setShowMenu(!showMenu)}
+        className="flex items-center gap-2 px-4 py-2 glass rounded-xl hover:bg-white/10 transition-colors"
+      >
+        <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
+        <span className="font-medium">{formatAddress(address)}</span>
+        <Wallet size={16} />
+      </button>
+      
+      {showMenu && (
+        <div className="absolute right-0 mt-2 w-48 glass rounded-xl border border-white/10 shadow-xl z-50">
+          <div className="p-3 border-b border-white/10">
+            <p className="text-xs text-mist">Connected</p>
+            <p className="font-medium truncate">{address}</p>
+          </div>
+          <button
+            onClick={disconnect}
+            className="w-full p-3 text-left text-red-400 hover:bg-white/5 transition-colors rounded-b-xl"
+          >
+            Disconnect Wallet
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+
+========== FILE: ./components/wallet/asset-list.tsx ==========
+
+'use client'
+
+import { ChevronRight, InfoIcon } from 'lucide-react'
+import { useState } from 'react'
+
+interface Asset {
+  id: string
+  symbol: string
+  name: string
+  balance: number
+  price: number
+  change24h: number
+  chain: string
+}
+
+const MOCK_ASSETS: Asset[] = [
+  { id: '1', symbol: 'LNC', name: 'Lincoin', balance: 5000, price: 1.0, change24h: 2.5, chain: 'Linazchain' },
+  { id: '2', symbol: 'ETH', name: 'Ethereum', balance: 1.5, price: 2300, change24h: 1.2, chain: 'Ethereum' },
+  { id: '3', symbol: 'USDC', name: 'USD Coin', balance: 8000, price: 1.0, change24h: 0, chain: 'Multiple' },
+  { id: '4', symbol: 'SOL', name: 'Solana', balance: 50, price: 140, change24h: -1.5, chain: 'Solana' },
+]
+
+export function AssetList() {
+  const [selectedAsset, setSelectedAsset] = useState<string | null>(null)
+  const [showInfo, setShowInfo] = useState(false)
+
+  return (
+    <div>
+      <div className="flex justify-between items-center mb-4">
+        <h3 className="text-lg font-semibold">Your Assets</h3>
+        <button
+          onClick={() => setShowInfo(!showInfo)}
+          className="p-1 hover:bg-slate-800 rounded"
+        >
+          <InfoIcon size={16} className="text-slate-400" />
+        </button>
+      </div>
+
+      {showInfo && (
+        <div className="mb-4 p-2 bg-purple-500/10 border border-purple-500/20 rounded text-xs">
+          <p>All assets unified in your VAA wallet across 50+ blockchains</p>
+        </div>
+      )}
+
+      <div className="space-y-2">
+        {MOCK_ASSETS.map((asset) => (
+          <div
+            key={asset.id}
+            onClick={() => setSelectedAsset(selectedAsset === asset.id ? null : asset.id)}
+            className="card-secondary cursor-pointer hover:border-purple-500/40 transition-colors"
+          >
+            <div className="flex justify-between items-center">
+              <div className="flex-1">
+                <div className="flex justify-between mb-1">
+                  <p className="font-semibold">{asset.symbol}</p>
+                  <p className="font-semibold">${(asset.balance * asset.price).toLocaleString('en-US', { minimumFractionDigits: 2 })}</p>
+                </div>
+                <div className="flex justify-between text-xs text-slate-400">
+                  <p>{asset.name}</p>
+                  <p className={asset.change24h >= 0 ? 'text-green-400' : 'text-red-400'}>
+                    {asset.change24h >= 0 ? '+' : ''}{asset.change24h.toFixed(1)}%
+                  </p>
+                </div>
+              </div>
+              <ChevronRight size={18} className="text-slate-600 ml-2" />
+            </div>
+
+            {selectedAsset === asset.id && (
+              <div className="mt-3 pt-3 border-t border-slate-700 text-xs">
+                <p className="mb-2"><span className="text-slate-400">Balance:</span> {asset.balance} {asset.symbol}</p>
+                <p className="mb-2"><span className="text-slate-400">Price:</span> ${asset.price.toLocaleString()}</p>
+                <p><span className="text-slate-400">Chain:</span> {asset.chain}</p>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+
+========== FILE: ./components/wallet/balance-display.tsx ==========
+
+'use client'
+
+interface BalanceDisplayProps {
+  visible: boolean
+}
+
+export function BalanceDisplay({ visible }: BalanceDisplayProps) {
+  const total = 12458.75
+
+  return (
+    <div className="relative">
+      <div className="absolute -inset-4 bg-gradient-to-r from-moss/10 via-transparent to-mist/10 rounded-3xl blur-xl"></div>
+      
+      <div className="relative glass rounded-2xl p-6 text-center">
+        <p className="text-sm text-mist mb-2">Total Balance</p>
+        {visible ? (
+          <>
+            <h2 className="text-4xl font-bold mb-1 bg-gradient-to-r from-dawn to-mist bg-clip-text text-transparent">
+              ${total.toLocaleString()}
+            </h2>
+            <p className="text-mist text-sm">12,458.75 LNC</p>
+          </>
+        ) : (
+          <>
+            <h2 className="text-4xl font-bold mb-1 text-mist">••••••</h2>
+            <p className="text-mist text-sm">•••••• LNC</p>
+          </>
+        )}
+        
+        {/* Subtle status indicator */}
+        <div className="mt-4 flex items-center justify-center gap-2">
+          <div className="w-2 h-2 rounded-full bg-gradient-to-r from-moss to-green-400 animate-pulse-subtle"></div>
+          <span className="text-xs text-mist">All assets secured</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+
+========== FILE: ./components/wallet/vnt-manager.tsx ==========
+
+'use client'
+
+import { useState } from 'react'
+import { Tag, Plus, Search, Shield, Copy, Check, Trash2, InfoIcon } from 'lucide-react'
+
+interface VNT {
+  id: string
+  name: string
+  address: string
+  chain: string
+  isVerified: boolean
+  created: Date
+}
+
+export function VNTManager() {
+  const [vnts, setVnts] = useState<VNT[]>([
+    { id: '1', name: "Mom's Savings", address: '0x742d35Cc6634C0532925a3b844Bc9e...', chain: 'Ethereum', isVerified: true, created: new Date('2024-01-15') },
+    { id: '2', name: "Aave V3 ETH Pool", address: '0x87870Bca3F3fD6335C3F4ce8392D6...', chain: 'Polygon', isVerified: true, created: new Date('2024-01-20') },
+    { id: '3', name: "Staking Contract", address: '0x3d9819210A31b4961b30EF54bE2ae...', chain: 'Linazchain', isVerified: true, created: new Date('2024-02-01') },
+    { id: '4', name: "DEX Router", address: '0xE592427A0AEce92De3Edee1F18E01...', chain: 'Arbitrum', isVerified: false, created: new Date('2024-02-05') },
+  ])
+  
+  const [showNewForm, setShowNewForm] = useState(false)
+  const [newVNT, setNewVNT] = useState({ name: '', address: '', chain: 'Linazchain' })
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [search, setSearch] = useState('')
+
+  const handleCreateVNT = () => {
+    if (!newVNT.name || !newVNT.address) return
+    
+    const newVNTItem: VNT = {
+      id: Date.now().toString(),
+      name: newVNT.name,
+      address: newVNT.address,
+      chain: newVNT.chain,
+      isVerified: true,
+      created: new Date()
+    }
+    
+    setVnts([newVNTItem, ...vnts])
+    setNewVNT({ name: '', address: '', chain: 'Linazchain' })
+    setShowNewForm(false)
+  }
+
+  const handleCopyAddress = (address: string, id: string) => {
+    navigator.clipboard.writeText(address)
+    setCopiedId(id)
+    setTimeout(() => setCopiedId(null), 2000)
+  }
+
+  const filteredVNTs = vnts.filter(vnt => 
+    vnt.name.toLowerCase().includes(search.toLowerCase()) ||
+    vnt.address.toLowerCase().includes(search.toLowerCase()) ||
+    vnt.chain.toLowerCase().includes(search.toLowerCase())
+  )
+
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <div>
+          <h3 className="text-lg font-semibold flex items-center gap-2">
+            <Tag size={20} className="text-linaz-primary" />
+            VNT Address Book
+          </h3>
+          <p className="text-sm text-slate-400">Verified Named Tokens - No more copy-paste errors</p>
+        </div>
+        <button
+          onClick={() => setShowNewForm(!showNewForm)}
+          className="p-2 bg-linaz-primary/20 hover:bg-linaz-primary/30 rounded-lg transition-colors"
+        >
+          <Plus size={20} className="text-linaz-primary" />
+        </button>
+      </div>
+
+      {showNewForm && (
+        <div className="card-primary space-y-3">
+          <div>
+            <label className="label-info mb-2 block">VNT Name</label>
+            <input
+              type="text"
+              value={newVNT.name}
+              onChange={(e) => setNewVNT({ ...newVNT, name: e.target.value })}
+              placeholder="e.g., Mom's Wallet, DEX Contract"
+              className="w-full bg-slate-900 border border-slate-700 text-white py-2 px-3 rounded-lg"
+            />
+          </div>
+          
+          <div>
+            <label className="label-info mb-2 block">Address</label>
+            <input
+              type="text"
+              value={newVNT.address}
+              onChange={(e) => setNewVNT({ ...newVNT, address: e.target.value })}
+              placeholder="0x..."
+              className="w-full bg-slate-900 border border-slate-700 text-white py-2 px-3 rounded-lg font-mono text-sm"
+            />
+          </div>
+          
+          <div>
+            <label className="label-info mb-2 block">Chain</label>
+            <select
+              value={newVNT.chain}
+              onChange={(e) => setNewVNT({ ...newVNT, chain: e.target.value })}
+              className="w-full bg-slate-900 border border-slate-700 text-white py-2 px-3 rounded-lg"
+            >
+              <option value="Linazchain">Linazchain</option>
+              <option value="Ethereum">Ethereum</option>
+              <option value="Polygon">Polygon</option>
+              <option value="Arbitrum">Arbitrum</option>
+              <option value="Solana">Solana</option>
+              <option value="Bitcoin">Bitcoin</option>
+            </select>
+          </div>
+
+          <div className="flex gap-2">
+            <button
+              onClick={handleCreateVNT}
+              disabled={!newVNT.name || !newVNT.address}
+              className="flex-1 btn-primary disabled:opacity-50"
+            >
+              <Shield size={16} className="inline mr-2" />
+              Create VNT
+            </button>
+            <button
+              onClick={() => setShowNewForm(false)}
+              className="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="relative">
+        <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search VNTs..."
+          className="w-full bg-slate-900 border border-slate-700 text-white py-2 px-10 rounded-lg"
+        />
+      </div>
+
+      <div className="space-y-2">
+        {filteredVNTs.map((vnt) => (
+          <div key={vnt.id} className="card-secondary">
+            <div className="flex justify-between items-start mb-2">
+              <div className="flex-1">
+                <div className="flex items-center gap-2 mb-1">
+                  <Tag size={14} className="text-linaz-primary" />
+                  <p className="font-semibold">{vnt.name}</p>
+                  {vnt.isVerified && (
+                    <span className="px-1.5 py-0.5 bg-green-400/20 text-green-400 text-[10px] font-bold rounded">
+                      ✓ VERIFIED
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-slate-400 font-mono truncate">
+                  {vnt.address}
+                </p>
+              </div>
+<div className="flex items-center gap-1">
+                <button
+                  onClick={() => handleCopyAddress(vnt.address, vnt.id)}
+                  className="p-1 hover:bg-slate-700 rounded transition-colors"
+                  title="Copy address"
+                >
+                  {copiedId === vnt.id ? (
+                    <Check size={14} className="text-green-400" />
+                  ) : (
+                    <Copy size={14} className="text-slate-400" />
+                  )}
+                </button>
+                <button
+                  onClick={() => setVnts(vnts.filter(v => v.id !== vnt.id))}
+                  className="p-1 hover:bg-red-400/20 rounded transition-colors"
+                  title="Delete VNT"
+                >
+                  <Trash2 size={14} className="text-slate-400 hover:text-red-400" />
+                </button>
+              </div>
+            </div>
+            <div className="flex justify-between items-center text-xs text-slate-400">
+              <span className="px-2 py-0.5 bg-slate-800 rounded">{vnt.chain}</span>
+              <span>Added {vnt.created.toLocaleDateString()}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {filteredVNTs.length === 0 && (
+        <div className="text-center py-8">
+          <Tag size={32} className="mx-auto text-slate-600 mb-2" />
+          <p className="text-slate-400">No VNTs found</p>
+          <p className="text-sm text-slate-500 mt-1">Create your first VNT to eliminate address errors</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+
+========== FILE: ./store/wallet-store.ts ==========
+
+import { create } from 'zustand'
+
+interface WalletStore {
+  address: string | null
+  isConnected: boolean
+  balance: string
+  connect: () => Promise<void>
+  disconnect: () => void
+  setAddress: (address: string) => void
+}
+
+export const useWalletStore = create<WalletStore>((set) => ({
+  address: null,
+  isConnected: false,
+  balance: '0',
+  connect: async () => {
+    // Mock connection for now - returns a promise that resolves
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        set({ 
+          address: '0x742d35Cc6634C0532925a3b844Bc9e',
+          isConnected: true,
+          balance: '12458.75'
+        })
+        resolve()
+      }, 500)
+    })
+  },
+  disconnect: () => {
+    set({ address: null, isConnected: false, balance: '0' })
+  },
+  setAddress: (address: string) => set({ address }),
+}))
+
+
+========== FILE: ./store/transaction-store.ts ==========
+
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+interface Transaction {
+  id: string
+  type: 'send' | 'receive' | 'swap' | 'stake'
+  from: string
+  to: string
+  amount: string
+  asset: string
+  status: 'pending' | 'success' | 'failed'
+  timestamp: number
+  hash?: string
+  chain: string
+}
+
+interface TransactionState {
+  transactions: Transaction[]
+  addTransaction: (tx: Transaction) => void
+  updateTransaction: (id: string, updates: Partial<Transaction>) => void
+  getTransactions: (limit?: number) => Transaction[]
+}
+
+export const useTransactionStore = create<TransactionState>()(
+  persist(
+    (set, get) => ({
+      transactions: [],
+
+      addTransaction: (tx: Transaction) => set((state) => ({
+        transactions: [tx, ...state.transactions],
+      })),
+
+      updateTransaction: (id: string, updates: Partial<Transaction>) => set((state) => ({
+        transactions: state.transactions.map((tx) =>
+          tx.id === id ? { ...tx, ...updates } : tx
+        ),
+      })),
+
+      getTransactions: (limit = 10) => {
+        const transactions = get().transactions
+        return transactions.slice(0, limit)
+      },
+    }),
+    {
+      name: 'transaction-storage',
+    }
+  )
+)
+
+
+========== FILE: ./store/settings-store.ts ==========
+
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+
+interface SettingsState {
+  theme: 'dark' | 'light'
+  currency: 'USD' | 'EUR' | 'GBP'
+  language: 'en' | 'es' | 'fr' | 'de'
+  notifications: boolean
+  biometric: boolean
+  spendingLimit: number
+  requireVNT: boolean
+  defaultSlippage: number
+  autoLock: number // in minutes
+  hideBalances: boolean
+  
+  setTheme: (theme: 'dark' | 'light') => void
+  setCurrency: (currency: 'USD' | 'EUR' | 'GBP') => void
+  setLanguage: (language: 'en' | 'es' | 'fr' | 'de') => void
+  setNotifications: (enabled: boolean) => void
+  setBiometric: (enabled: boolean) => void
+  setSpendingLimit: (limit: number) => void
+  setRequireVNT: (require: boolean) => void
+  setDefaultSlippage: (slippage: number) => void
+  setAutoLock: (minutes: number) => void
+  setHideBalances: (hide: boolean) => void
+}
+
+export const useSettingsStore = create<SettingsState>()(
+  persist(
+    (set) => ({
+      theme: 'dark',
+      currency: 'USD',
+      language: 'en',
+      notifications: true,
+      biometric: false,
+      spendingLimit: 10000,
+      requireVNT: true,
+      defaultSlippage: 0.5,
+      autoLock: 5,
+      hideBalances: false,
+
+      setTheme: (theme) => set({ theme }),
+      setCurrency: (currency) => set({ currency }),
+      setLanguage: (language) => set({ language }),
+      setNotifications: (notifications) => set({ notifications }),
+      setBiometric: (biometric) => set({ biometric }),
+      setSpendingLimit: (spendingLimit) => set({ spendingLimit }),
+      setRequireVNT: (requireVNT) => set({ requireVNT }),
+      setDefaultSlippage: (defaultSlippage) => set({ defaultSlippage }),
+      setAutoLock: (autoLock) => set({ autoLock }),
+      setHideBalances: (hideBalances) => set({ hideBalances }),
+    }),
+    {
+      name: 'settings-storage',
+    }
+  )
+)
+
+
+========== FILE: ./app/api/health/route.ts ==========
+
+import { NextResponse } from 'next/server'
+
+export async function GET() {
+  return NextResponse.json({
+    status: 'healthy',
+    timestamp: new Date().toISOString(),
+    service: 'Linazchain Wallet API',
+    version: '1.0.0',
+    environment: process.env.NODE_ENV,
+  })
+}
+
+export const runtime = 'edge'
+
+
+========== FILE: ./app/layout.tsx ==========
+
+import type { Metadata } from 'next'
+import './globals.css'
+
+export const metadata: Metadata = {
+  title: 'Linaz',
+  description: 'One wallet for everything',
+}
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <html lang="en" className="dark">
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+      </head>
+      <body className="bg-deep text-dawn min-h-screen overflow-x-hidden">
+        <div className="fixed inset-0 -z-10">
+          {/* Subtle background gradient */}
+          <div className="absolute inset-0 bg-gradient-to-br from-deep via-moss/5 to-deep"></div>
+          {/* Subtle grid */}
+          <div className="absolute inset-0 opacity-[0.02] bg-[linear-gradient(90deg,#888_1px,transparent_1px)] bg-[size:20px]"></div>
+        </div>
+        
+        <main className="min-h-screen">
+          {children}
+        </main>
+        
+        {/* Simple status bar */}
+        <div className="fixed bottom-4 right-4 z-50">
+          <div className="glass rounded-full px-4 py-2 text-xs flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-gradient-to-r from-moss to-mist animate-pulse-subtle"></div>
+            <span className="text-mist">Secure • Online</span>
+          </div>
+        </div>
+      </body>
+    </html>
+  )
+}
+
+
+========== FILE: ./app/page.tsx ==========
+
+'use client'
+
+import { useState } from 'react'
+import { TabNavigation } from '@/components/navigation/tab-navigation'
+import { BottomNav } from '@/components/navigation/bottom-nav'
+import { WalletConnectButton } from '@/components/wallet/connect-button'
+import { Dashboard } from '@/components/wallet/dashboard'
+import { SendForm } from '@/components/send/send-form'
+import { SwapForm } from '@/components/swap/swap-form'
+import { StakeForm } from '@/components/stake/stake-form'
+import { SettingsPanel } from '@/components/settings/settings-panel'
+import { GuardianAngel } from '@/components/guardian/guardian-angel'
+import { VAAManager } from '@/components/vaa/vaa-manager'
+import { Wallet, Send, ArrowRightLeft, TrendingUp, Settings, Shield, Users, Home as HomeIcon } from 'lucide-react'
+import { useWalletStore } from '@/lib/web3'
+
+export default function Home() {
+  const [activeTab, setActiveTab] = useState('home')
+  const { isConnected } = useWalletStore()
+
+  const tabs = [
+    { id: 'home', label: 'Home', icon: <HomeIcon className="w-5 h-5" /> },
+    { id: 'send', label: 'Send', icon: <Send className="w-5 h-5" /> },
+    { id: 'swap', label: 'Swap', icon: <ArrowRightLeft className="w-5 h-5" /> },
+    { id: 'stake', label: 'Stake', icon: <TrendingUp className="w-5 h-5" /> },
+    { id: 'guardian', label: 'Guardian', icon: <Shield className="w-5 h-5" /> },
+    { id: 'vaa', label: 'VAA', icon: <Users className="w-5 h-5" /> },
+    { id: 'settings', label: 'Settings', icon: <Settings className="w-5 h-5" /> },
+  ]
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'home': return <Dashboard />
+      case 'send': return <SendForm />
+      case 'swap': return <SwapForm />
+      case 'stake': return <StakeForm />
+      case 'guardian': return <GuardianAngel />
+      case 'vaa': return <VAAManager />
+      case 'settings': return <SettingsPanel />
+      default: return <Dashboard />
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-charcoal to-midnight text-white">
+      {/* Header */}
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-charcoal/80 backdrop-blur-lg">
+        <div className="max-w-md mx-auto px-4 py-3">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-moss to-mist flex items-center justify-center">
+                <span className="font-bold">L</span>
+              </div>
+              <div>
+                <h1 className="font-bold text-lg">Linazchain</h1>
+                <p className="text-xs text-mist">Unity Protocol</p>
+              </div>
+            </div>
+            <WalletConnectButton />
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-md mx-auto pb-24">
+        {!isConnected && activeTab !== 'home' ? (
+          <div className="p-8 text-center">
+            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-moss/20 to-mist/20 flex items-center justify-center mx-auto mb-4">
+              <Wallet size={24} className="text-mist" />
+            </div>
+            <h2 className="text-xl font-bold mb-2">Connect Your Wallet</h2>
+            <p className="text-mist mb-6">Please connect your wallet to access this feature</p>
+            <WalletConnectButton />
+          </div>
+        ) : (
+          renderContent()
+        )}
+      </main>
+
+      {/* Bottom Navigation */}
+      <div className="fixed bottom-0 left-0 right-0 z-40">
+        <TabNavigation 
+          tabs={tabs} 
+          activeTab={activeTab} 
+          onTabChange={setActiveTab}
+          className="bg-charcoal border-t border-white/10"
+        />
+      </div>
+    </div>
+  )
+}
+
+
+========== FILE: ./lib/web3.ts ==========
+
+// Original web3.ts - minimal working version
+import { create } from 'zustand'
+
+interface WalletState {
+  provider: any | null
+  signer: any | null
+  address: string | null
+  chainId: number | null
+  isConnected: boolean
+  isConnecting: boolean
+  error: string | null
+  connect: (walletType: string) => Promise<void>
+  disconnect: () => void
+  switchNetwork: (chainId: number) => Promise<void>
+  setError: (error: string | null) => void
+}
+
+export const useWalletStore = create<WalletState>((set, get) => ({
+  provider: null,
+  signer: null,
+  address: null,
+  chainId: null,
+  isConnected: false,
+  isConnecting: false,
+  error: null,
+  connect: async () => {
+    set({ isConnecting: true, error: null })
+    // Simulate connection
+    setTimeout(() => {
+      set({
+        address: '0x742d35Cc6634C0532925a3b844Bc454e4438f44e',
+        isConnected: true,
+        isConnecting: false
+      })
+    }, 1000)
+  },
+  disconnect: () => set({ address: null, isConnected: false }),
+  switchNetwork: async () => {},
+  setError: (error) => set({ error })
+}))
+
+export const formatAddress = (address: string | null): string => {
+  if (!address) return ''
+  return address.slice(0, 6) + '...' + address.slice(-4)
+}
+
+
+========== FILE: ./lib/types.ts ==========
+
+export interface WalletState {
+  provider: any | null
+  signer: any | null
+  address: string | null
+  chainId: number | null
+  isConnected: boolean
+  isConnecting: boolean
+  error: string | null
+  connect: (walletType: string) => Promise<void>
+  disconnect: () => void
+  switchNetwork: (chainId: number) => Promise<void>
+  setError: (error: string | null) => void
+}
+
+
+========== FILE: ./lib/contracts.ts ==========
+
+export const NETWORK = {
+  name: process.env.NEXT_PUBLIC_NETWORK_NAME || 'Polygon Amoy Testnet',
+  chainId: parseInt(process.env.NEXT_PUBLIC_DEFAULT_CHAIN_ID || '80002'),
+  rpcUrl: process.env.NEXT_PUBLIC_POLYGON_RPC_URL || 'https://rpc-amoy.polygon.technology',
+}
+
+export const CONTRACTS = {
+  ACE: process.env.NEXT_PUBLIC_ACE_ADDRESS || '0x0000000000000000000000000000000000000000',
+  GHV: process.env.NEXT_PUBLIC_GHV_ADDRESS || '0x0000000000000000000000000000000000000000',
+  VAA: process.env.NEXT_PUBLIC_VAA_ADDRESS || '0x0000000000000000000000000000000000000000',
+  LNC_TOKEN: process.env.NEXT_PUBLIC_LNC_TOKEN_ADDRESS || '0x0000000000000000000000000000000000000000',
+  V_GOV_DAO: process.env.NEXT_PUBLIC_V_GOV_DAO_ADDRESS || '0x0000000000000000000000000000000000000000',
+  ASRE: process.env.NEXT_PUBLIC_ASRE_ADDRESS || '0x0000000000000000000000000000000000000000',
+  VNT_REGISTRY: process.env.NEXT_PUBLIC_VNT_REGISTRY_ADDRESS || '0x0000000000000000000000000000000000000000',
+}
